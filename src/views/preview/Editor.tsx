@@ -1,44 +1,116 @@
-import MonacoEditor from "@/components/MonacoEditor";
+import MonacoEditor from '@/components/MonacoEditor';
 import editorData from '@/mock/editorData.json';
-import { Card, Select } from 'antd';
-import { useState } from "react";
+import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { Alert, Button, Card, Select, Space, theme } from 'antd';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import './Editor.css';
 
-const { Option } = Select;
+type LanguageKey = keyof typeof editorData;
 
-// 定义编辑器数据的类型
-type EditorDataType = typeof editorData;
-type LanguageKey = keyof EditorDataType;
+const languageLabels: Record<LanguageKey, string> = {
+  html: 'HTML',
+  css: 'CSS',
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  json: 'JSON'
+};
+const languageOptions = (Object.keys(editorData) as LanguageKey[]).map(
+  value => ({
+    value,
+    label: languageLabels[value]
+  })
+);
 
 const EditorPage = () => {
-  const defaultLang: LanguageKey = 'html'
-  const languageTypes: LanguageKey[] = Object.keys(editorData) as LanguageKey[]
-  const [language, setLanguage] = useState<LanguageKey>(defaultLang)
-  const [value, setValue] = useState<string>(editorData[defaultLang])
+  const { t } = useTranslation();
+  const { token } = theme.useToken();
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [language, setLanguage] = useState<LanguageKey>('html');
+  const [value, setValue] = useState(editorData.html);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
 
-  const changeLang = (lang: LanguageKey) => {
-    if (languageTypes.includes(lang)) {
-      setLanguage(lang);
-      setValue(editorData[lang]);
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === pageRef.current);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () =>
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const page = pageRef.current;
+    if (!page) return;
+    setFullscreenError(false);
+    try {
+      if (document.fullscreenElement === page) {
+        await document.exitFullscreen();
+      } else {
+        await page.requestFullscreen();
+      }
+    } catch {
+      setFullscreenError(true);
     }
-  }
+  };
 
   return (
-    <Card
-      title='Markdown Editor'
-      extra={<Select
-        value={language}
-        onChange={changeLang}
-        style={{ width: 120 }}
-      >
-        {languageTypes.map(lang => (
-          <Option key={lang} value={lang}>
-            {lang}
-          </Option>
-        ))}
-      </Select>}
+    <div
+      ref={pageRef}
+      className="editor-page"
+      style={{ '--editor-background': token.colorBgContainer } as CSSProperties}
     >
-      <MonacoEditor language={language} value={value} />
-    </Card>
+      <Card
+        className="editor-page-card"
+        title={t('preview.editor.title')}
+        extra={
+          <Space wrap>
+            <Select<LanguageKey>
+              aria-label={t('preview.editor.language')}
+              value={language}
+              onChange={lang => {
+                setLanguage(lang);
+                setValue(editorData[lang]);
+              }}
+              options={languageOptions}
+              style={{ width: 150 }}
+              // 全屏时，下拉选项必须在全屏元素内渲染。
+              getPopupContainer={trigger => trigger.parentElement!}
+            />
+            <Button
+              icon={
+                isFullscreen ? (
+                  <FullscreenExitOutlined />
+                ) : (
+                  <FullscreenOutlined />
+                )
+              }
+              onClick={() => void toggleFullscreen()}
+            >
+              {t(
+                isFullscreen
+                  ? 'preview.editor.exitFullscreen'
+                  : 'preview.editor.fullscreen'
+              )}
+            </Button>
+          </Space>
+        }
+      >
+        {fullscreenError && (
+          <Alert
+            type="error"
+            showIcon
+            title={t('preview.editor.fullscreenError')}
+            closable
+            onClose={() => setFullscreenError(false)}
+          />
+        )}
+        <div className="code-editor-host">
+          <MonacoEditor language={language} value={value} />
+        </div>
+      </Card>
+    </div>
   );
 };
 

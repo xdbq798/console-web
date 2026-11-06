@@ -1,11 +1,31 @@
 import { API_PREFIX } from '@/config';
-import { getStorage, TOKEN_TYPE } from '@/utils/storage';
 import { message } from 'antd';
-import { clearAllStorage, getToken, setToken } from './storage';
+import { withSessionLock } from './auth-lock';
+import {
+  clearAllStorage,
+  getToken,
+  setToken,
+  getAuthGeneration,
+  isAuthSuspended
+} from './storage';
 interface FetchOptions extends RequestInit {
   showLoading?: boolean;
   handleError?: boolean;
   isStreaming?: boolean;
+}
+
+export class HttpError extends Error {
+  readonly status: number;
+  readonly details?: Record<string, unknown>;
+  constructor(
+    status: number,
+    detail: string,
+    details?: Record<string, unknown>
+  ) {
+    super(detail);
+    this.status = status;
+    this.details = details;
+  }
 }
 
 let loadingCount = 0;
@@ -26,33 +46,84 @@ const showLoading = (show: boolean) => {
   }
 };
 
-let isRefreshing = false;
-let refreshPromise: Promise<string> | null = null; // 缓存 refresh 请求，避免并发多次刷新
-const pendingRequests: Array<(token: string) => void> = [];
-// 刷新令牌
+let refreshPromise: Promise<string> | null = null;
+
 const refreshToken = async (): Promise<string> => {
-  const response = await fetch(`${API_PREFIX}/auth/refresh`);
-
-  if (response.status === 420) {
-    // refresh_token 也过期
-    clearAllStorage();
-    window.location.href = '/login';
-    throw new Error('Session expired');
+  const generation = getAuthGeneration();
+  const token = await withSessionLock(async signal => {
+    if (generation !== getAuthGeneration() || isAuthSuspended()) {
+      throw new HttpError(401, 'Session ended');
+    }
+    const response = await fetch(`${API_PREFIX}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Protection': '1' },
+      signal,
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    // 已退出时丢弃迟到的刷新结果，不允许重新写入内存凭证。
+    if (generation !== getAuthGeneration() || isAuthSuspended()) {
+      throw new HttpError(401, 'Session ended');
+    }
+    if (!response.ok) {
+      if ([401, 403].includes(response.status)) clearAllStorage();
+      throw new HttpError(
+        response.status,
+        data.detail || 'Failed to refresh token'
+      );
+    }
+    if (typeof data.access_token !== 'string' || !data.access_token) {
+      throw new HttpError(502, 'Invalid refresh response');
+    }
+    return data.access_token;
+  });
+  if (generation !== getAuthGeneration() || isAuthSuspended()) {
+    throw new HttpError(401, 'Session ended');
   }
+  setToken(token);
+  return token;
+};
 
-  if (!response.ok) {
-    throw new Error('Failed to refresh token');
-  }
+const sharedRefresh = (): Promise<string> => {
+  refreshPromise ??= refreshToken().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+};
 
-  const data = await response.json();
-  const newAccessToken = data.access_token;
-  setToken(newAccessToken);
-  return newAccessToken;
+// 页面重载后由 HttpOnly Cookie 恢复会话。
+export const ensureSession = async (): Promise<string> => {
+  const token = getToken();
+  if (token) return token;
+  if (isAuthSuspended()) throw new HttpError(401, 'Session ended');
+  return sharedRefresh();
+};
+
+export const logoutSession = async (): Promise<unknown> => {
+  const token = getToken();
+  clearAllStorage();
+  // 等待已经发出的刷新响应，再让服务端撤销会话并删除 Cookie。
+  await refreshPromise?.catch(() => undefined);
+  return withSessionLock(async signal => {
+    const response = await fetch(`${API_PREFIX}/auth/logout`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Protection': '1',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      }
+    });
+    return responseInterceptor(response, false);
+  });
 };
 
 // 请求拦截器
 const requestInterceptor = (
-  _url: string,
+  url: string,
   options: FetchOptions
 ): FetchOptions => {
   const headers = new Headers(options.headers);
@@ -60,14 +131,18 @@ const requestInterceptor = (
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  if (/^\/auth\/(login|refresh|logout|logout-all)$/.test(url)) {
+    headers.set('X-CSRF-Protection', '1');
+  }
   const token = getToken();
 
   if (token) {
-    headers.set('Authorization', `${getStorage(TOKEN_TYPE)} ${token}`);
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   return {
     ...options,
+    credentials: 'same-origin',
     headers
   };
 };
@@ -77,20 +152,23 @@ const responseInterceptor = async (
   response: Response,
   isStreaming: boolean
 ) => {
-  if (response.status === 420) {
-    message.error('认证已过期，请重新登录');
-    clearAllStorage();
-    window.location.href = '/login';
-    return;
-  }
-
-  if (response.status === 400) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.detail || '请求参数错误');
-  }
-
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+    const data = await response.json().catch(() => ({}));
+    const details =
+      data.detail &&
+      typeof data.detail === 'object' &&
+      !Array.isArray(data.detail)
+        ? (data.detail as Record<string, unknown>)
+        : undefined;
+    throw new HttpError(
+      response.status,
+      typeof data.detail === 'string'
+        ? data.detail
+        : typeof details?.message === 'string'
+          ? details.message
+          : `HTTP ${response.status} - ${response.statusText}`,
+      details
+    );
   }
 
   if (isStreaming) return response;
@@ -104,7 +182,8 @@ const performRequest = async <T>(
   method: string,
   url: string,
   body: unknown = null,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
+  retried = false
 ): Promise<T> => {
   const {
     showLoading: showLoadingOption = false,
@@ -119,68 +198,42 @@ const performRequest = async <T>(
   }
 
   config = requestInterceptor(url, config);
+  const attemptedToken = getToken();
 
   try {
     if (showLoadingOption) showLoading(true);
 
     const response = await fetch(`${API_PREFIX}${url}`, config);
 
-    // 特殊处理：429 限流（仅针对聊天接口）
-    if (response.status === 429 && url.includes('/chat')) {
-      showLoading(false);
-      throw new Error('当前访问人数过多，请稍后再试');
-    }
-
     // 处理 401：access_token 过期
-    if (response.status === 401) {
-      showLoading(false);
-
-      // 如果正在刷新，等待刷新完成
-      if (isRefreshing) {
-        await refreshPromise!;
-        // 用新 token 重试当前请求
-        return performRequest(method, url, body, options);
+    if (response.status === 401 && !retried && !url.startsWith('/auth/')) {
+      if (showLoadingOption) showLoading(false);
+      try {
+        // 较慢的旧请求也可能返回 401；已有新令牌时直接重试，避免再次轮换。
+        if (!getToken() || getToken() === attemptedToken) await sharedRefresh();
+      } catch (error) {
+        if (error instanceof HttpError && [401, 403].includes(error.status)) {
+          window.location.replace('/login');
+        }
+        throw error;
       }
-
-      // 开始刷新流程
-      isRefreshing = true;
-      refreshPromise = refreshToken()
-        .then(newToken => {
-          // 刷新成功，重放 pending 请求
-          pendingRequests.forEach(callback => callback(newToken));
-          pendingRequests.length = 0;
-          return newToken;
-        })
-        .catch(error => {
-          // 刷新失败，清空队列并跳转登录
-          pendingRequests.length = 0;
-          throw error;
-        })
-        .finally(() => {
-          isRefreshing = false;
-          refreshPromise = null;
-        });
-
-      // 当前请求加入队列，等刷新完成后重试
-      return new Promise<T>((resolve, reject) => {
-        pendingRequests.push(async () => {
-          try {
-            const result = await performRequest<T>(method, url, body, options);
-            resolve(result);
-          } catch (err) {
-            reject(err);
-          }
-        });
-      });
+      return performRequest<T>(method, url, body, options, true);
+    }
+    if (response.status === 403 && !url.endsWith('/self/current')) {
+      window.dispatchEvent(new Event('authorization-invalidated'));
     }
 
     const result = await responseInterceptor(response, isStreaming);
-    showLoading(false);
+    // 所有授权相关写入入口统一触发同步，包括解除关联、停用及删除。
+    if (method !== 'GET' && /^\/v\d+\/(role|permission|user)\//.test(url)) {
+      window.dispatchEvent(new Event('authorization-invalidated'));
+    }
+    if (showLoadingOption) showLoading(false);
     return result;
   } catch (error: unknown) {
-    showLoading(false);
+    if (showLoadingOption) showLoading(false);
 
-    if (error || handleError) {
+    if (handleError) {
       message.error(error instanceof Error ? error.message : (error as string));
     }
 
@@ -195,9 +248,13 @@ export const http = {
     params?: Record<string, unknown>,
     options: FetchOptions = {}
   ) => {
-    const queryString = params
-      ? `?${new URLSearchParams(params as Record<string, string>).toString()}`
-      : '';
+    const searchParams = new URLSearchParams();
+    Object.entries(params ?? {}).forEach(([name, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        searchParams.set(name, String(value));
+      }
+    });
+    const queryString = searchParams.size ? `?${searchParams.toString()}` : '';
     return performRequest<T>('GET', `${url}${queryString}`, null, options);
   },
 
@@ -205,7 +262,12 @@ export const http = {
     url: string,
     body?: unknown,
     options: FetchOptions = {}
-  ) => performRequest<T>('POST', url, body, options),
+  ) =>
+    /^\/auth\/(login|logout-all)$/.test(url)
+      ? withSessionLock(signal =>
+          performRequest<T>('POST', url, body, { ...options, signal })
+        )
+      : performRequest<T>('POST', url, body, options),
 
   put: <T = unknown>(url: string, body?: unknown, options: FetchOptions = {}) =>
     performRequest<T>('PUT', url, body, options),

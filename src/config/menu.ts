@@ -24,6 +24,14 @@ export default [
     icon: 'PieChartOutlined'
   },
   {
+    id: 7,
+    pid: 0,
+    permission: 'menu:chat',
+    label: { 'zh-CN': 'AI 对话', 'en-US': 'AI Chat' },
+    key: '/chat',
+    icon: 'RobotOutlined'
+  },
+  {
     id: 3,
     pid: 0,
     permission: ['menu:user', 'menu:permission', 'menu:role'],
@@ -126,6 +134,27 @@ export default [
     },
     key: '/preview/editor',
     icon: 'CodepenOutlined'
+  },
+  {
+    id: 64,
+    pid: 6,
+    label: { 'zh-CN': 'PPT 预览', 'en-US': 'PPT Preview' },
+    key: '/preview/ppt',
+    icon: 'FilePptOutlined'
+  },
+  {
+    id: 65,
+    pid: 6,
+    label: { 'zh-CN': 'Word 预览', 'en-US': 'Word Preview' },
+    key: '/preview/word',
+    icon: 'FileWordOutlined'
+  },
+  {
+    id: 66,
+    pid: 6,
+    label: { 'zh-CN': 'Excel 预览', 'en-US': 'Excel Preview' },
+    key: '/preview/excel',
+    icon: 'FileExcelOutlined'
   },
   {
     id: 5,

@@ -1,17 +1,27 @@
-
 import Markdown from '@/components/Markdown';
-import { randomReply1, randomReply2 } from '@/mock/MarkdownData';
-import { Card } from 'antd';
-const MarkdownPage: React.FC = () => {
+import { randomReply1, randomReply2 } from '@/mock/markdownData';
+import { Card, Tabs } from 'antd';
 
-  return <>
-    <Card title="Markdown 预览1">
-      <Markdown content={randomReply1} />
-    </Card>;
-    <Card title="Markdown 预览2">
-      <Markdown content={randomReply2} />
-    </Card>;
-  </>
+const MarkdownPage: React.FC = () => {
+  return (
+    <Card title="Markdown 预览">
+      <Tabs
+        defaultActiveKey="markdown1"
+        items={[
+          {
+            key: 'markdown1',
+            label: 'Markdown 预览1',
+            children: <Markdown content={randomReply1} />
+          },
+          {
+            key: 'markdown2',
+            label: 'Markdown 预览2',
+            children: <Markdown content={randomReply2} />
+          }
+        ]}
+      />
+    </Card>
+  );
 };
 
 export default MarkdownPage;

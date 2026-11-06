@@ -3,75 +3,77 @@ import {
   SettingOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { Dropdown, message, Spin } from 'antd';
+import { Dropdown, message, Spin, type MenuProps } from 'antd';
 import classNames from 'classnames';
-import React from 'react';
+import React, { useState } from 'react';
 
 import { logout } from '@/api/auth';
 import useEmotionCss from '@/hooks/useEmotionCss';
-import { useAppSelector } from '@/store/hooks';
-import { removeToken, } from '@/utils/storage';
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { saveUserInfoByAmount } from '@/store/user/userSlice';
 import { useTranslation } from 'react-i18next';
+import PersonalCenter from './account/PersonalCenter';
+import PersonalSettings from './account/PersonalSettings';
 
 export const AvatarDropdown: React.FC<{
   children?: React.ReactNode;
-}> = ({
-  children
-}) => {
-    const userInfo = useAppSelector(state => state.user.userInfo)
-    const { t } = useTranslation();
-    const dropdownClassName = useEmotionCss(({ token }) => {
-      return {
-        [`@media screen and (max-width: ${token.screenXS}px)`]: {
-          width: '100%'
-        }
-      };
-    });
-
-    /**
-     * 退出登录，并且将当前的 url 保存
-     */
-    const loginOut = () => {
-      logout().then(() => {
-        message.success(t('layout.header.logout.success'));
-        setTimeout(() => {
-          removeToken();
-          window.location.href = '/login';
-        }, 300);
-      }).catch((err) => {
-        message.error(err.detail);
-      });
-    };
-
-
-    const onMenuClick = (event: any) => {
-      const { key } = event;
-      console.log('key', key);
-      if (key === 'logout') {
-        loginOut();
-        return;
+}> = ({ children }) => {
+  const dispatch = useAppDispatch();
+  const userInfo = useAppSelector(state => state.user.userInfo);
+  const { t } = useTranslation();
+  const [dialog, setDialog] = useState<'center' | 'settings' | null>(null);
+  const dropdownClassName = useEmotionCss(({ token }) => {
+    return {
+      [`@media screen and (max-width: ${token.screenXS}px)`]: {
+        width: '100%'
       }
+    };
+  });
+
+  /**
+   * 退出登录，并且将当前的 url 保存
+   */
+  const loginOut = async () => {
+    dispatch(saveUserInfoByAmount(null));
+    try {
+      await logout();
+      message.success(t('layout.header.logout.success'));
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      window.location.replace('/login');
     }
+  };
 
+  const onMenuClick: MenuProps['onClick'] = ({ key }) => {
+    if (key === 'logout') {
+      loginOut();
+      return;
+    }
+    if (key === 'center' || key === 'settings') {
+      setDialog(key);
+    }
+  };
 
-    const actionClassName = useEmotionCss(({ token }) => {
-      return {
-        display: 'flex',
-        height: '48px',
-        marginLeft: 'auto',
-        overflow: 'hidden',
-        alignItems: 'center',
-        padding: '0 8px',
-        cursor: 'pointer',
-        borderRadius: token.borderRadius,
-        '&:hover': {
-          backgroundColor: token.colorBgTextHover
-        }
-      };
-    });
+  const actionClassName = useEmotionCss(({ token }) => {
+    return {
+      display: 'flex',
+      height: '48px',
+      marginLeft: 'auto',
+      overflow: 'hidden',
+      alignItems: 'center',
+      padding: '0 8px',
+      cursor: 'pointer',
+      borderRadius: token.borderRadius,
+      '&:hover': {
+        backgroundColor: token.colorBgTextHover
+      }
+    };
+  });
 
-    if (!userInfo || !userInfo.name) {
-      return <span className={actionClassName}>
+  if (!userInfo || !userInfo.name) {
+    return (
+      <span className={actionClassName}>
         <Spin
           size="small"
           style={{
@@ -79,12 +81,14 @@ export const AvatarDropdown: React.FC<{
             marginRight: 8
           }}
         />
-      </span>;
-    }
+      </span>
+    );
+  }
 
-
-    return (
+  return (
+    <>
       <Dropdown
+        placement="bottomRight"
         className={classNames(dropdownClassName)}
         menu={{
           selectedKeys: [],
@@ -113,5 +117,15 @@ export const AvatarDropdown: React.FC<{
       >
         {children}
       </Dropdown>
-    );
-  };
+      {dialog === 'center' && (
+        <PersonalCenter
+          onClose={() => setDialog(null)}
+          onEdit={() => setDialog('settings')}
+        />
+      )}
+      {dialog === 'settings' && (
+        <PersonalSettings onClose={() => setDialog(null)} />
+      )}
+    </>
+  );
+};

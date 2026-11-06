@@ -6,7 +6,21 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores([
+    '**/dist/**',
+    '**/*.sh',
+    '**/*.md',
+    '**/*.woff',
+    '**/*.ttf',
+    '**/.vscode/**',
+    '**/.idea/**',
+    'public/**',
+    'docs/**',
+    '**/.husky/**',
+    '**/.local/**',
+    'bin/**',
+    '**/Dockerfile'
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

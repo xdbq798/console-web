@@ -10,7 +10,7 @@ type HighlightFunction = (str: string, lang?: string) => string;
 
 // 配置 MarkdownIt 实例的选项类型
 const mdOptions: Options = {
-  html: true, // 禁用原始 HTML 标签（安全）
+  html: true, //允许用原始 HTML 标签（安全）
   xhtmlOut: true, // 使用 / 关闭自闭合标签
   langPrefix: 'ds-', // 代码块 class 前缀
   linkify: true, // 自动将 URL 转为链接

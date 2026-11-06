@@ -1,10 +1,24 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), react()],
+  optimizeDeps: {
+    include: ['@js-preview/excel']
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        excelPreview: fileURLToPath(
+          new URL('./excel-preview.html', import.meta.url)
+        )
+      }
+    }
+  },
   resolve: {
     alias: {
       '@': '/src'
@@ -14,7 +28,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
-        changeOrigin: true
+        changeOrigin: false
         // rewrite: path => path.replace(/^\/api/, '')
       }
     }

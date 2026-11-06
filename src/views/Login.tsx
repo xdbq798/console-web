@@ -1,10 +1,8 @@
-import { defaultVar } from '@/config/index';
 import { useAppDispatch } from '@/store/hooks';
 import { saveUserInfoByAmount } from '@/store/user/userSlice';
 import { LockOutlined, MobileOutlined, UserOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Form, Input, message, Tabs } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
@@ -14,10 +12,9 @@ import ActionIcons from '@/components/ActionIcons';
 import AppsLogo from '@/components/AppsLogo';
 import { DefaultFooter as Footer } from '@/components/Footer';
 import SelectLang from '@/components/SelectLang';
-import { lightTheme } from '@/context/ThemeContext';
 import useEmotionCss from '@/hooks/useEmotionCss';
 import type { LoginBody } from '@/types/auth';
-import { getStorage, setStorage, setToken, THEME_MODE, TOKEN_TYPE } from '@/utils/storage';
+import { setToken } from '@/utils/storage';
 import classNames from 'classnames';
 
 const Login: React.FC = () => {
@@ -25,30 +22,10 @@ const Login: React.FC = () => {
   const [form] = Form.useForm();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const mode = getStorage(THEME_MODE) || lightTheme.mode;
   const [count, setCount] = useState<number>(60);
   const [timing, setTiming] = useState(false);
   const [loading, setLoading] = useState<boolean>();
   const [type, setType] = useState<string>('account');
-
-  // 从本地存储获取初始类型值
-  const rememberMe = JSON.parse(getStorage('rememberMe') || 'null');
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  useEffect(() => {
-    if (!isInitialized) {
-      if (rememberMe) {
-        form.setFieldsValue(rememberMe);
-      } else {
-        form.setFieldsValue({
-          email: 'admin@example.com',
-          password: 'admin123'
-        });
-      }
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsInitialized(true);
-    }
-  }, [rememberMe, form, isInitialized]);
 
   // 获取用户信息
   const fatchUserData = async () => {
@@ -70,12 +47,8 @@ const Login: React.FC = () => {
     try {
       // 登录
       const result = await login(body);
-      if (values.rememberMe) {
-        setStorage('rememberMe', body);
-      }
-      const { access_token, token_type } = result;
-      setToken(access_token)
-      setStorage(TOKEN_TYPE, token_type)
+      setToken(result.access_token);
+      form.setFieldsValue({ password: undefined });
       await fatchUserData();
       const urlParams = new URL(window.location.href).searchParams;
       navigate(urlParams.get('redirect') || '/');
@@ -114,18 +87,17 @@ const Login: React.FC = () => {
   }, [timing]);
 
   const loginClassName = useEmotionCss(({ token }) => ({
-    color: token.colorText,
+    color: token.colorText
   }));
 
-
   return (
-    <div className={classNames('flex flex-col h-screen overflow-auto bg-[url(/static/login/bg.png)] bg-[100%_100%]', {
-    }, loginClassName)}>
-      <Helmet>
-        <title>
-          {t('menu.login')}- {defaultVar.title}
-        </title>
-      </Helmet>
+    <div
+      className={classNames(
+        'flex flex-col h-screen overflow-auto bg-[url(/static/login/bg.png)] bg-[100%_100%]',
+        {},
+        loginClassName
+      )}
+    >
       <div
         className="w-10 h-10 leading-10 fixed right-4 rounded-md hover:bg-gray-200/70"
         data-lang
@@ -179,6 +151,7 @@ const Login: React.FC = () => {
                     <Input
                       size="large"
                       prefix={<UserOutlined />}
+                      autoComplete="username"
                       placeholder={t('pages.login.email.placeholder')}
                     />
                   </Form.Item>
@@ -195,6 +168,7 @@ const Login: React.FC = () => {
                       size="large"
                       prefix={<LockOutlined />}
                       type="password"
+                      autoComplete="current-password"
                       placeholder={t('pages.login.password.placeholder')}
                     />
                   </Form.Item>
@@ -241,7 +215,7 @@ const Login: React.FC = () => {
                         className="flex-1 mr-4 transition-width duration-300"
                       />
                       <Button
-                        className='block'
+                        className="block"
                         size="large"
                         disabled={timing}
                         loading={loading}
@@ -268,15 +242,13 @@ const Login: React.FC = () => {
                 </>
               )}
 
-              <div className='mb-6'>
+              <div className="mb-6">
                 <Form.Item noStyle name="rememberMe" valuePropName="checked">
                   <Checkbox>{t('pages.login.rememberMe')}</Checkbox>
                 </Form.Item>
-                <a className='float-right'>
-                  {t('pages.login.forgotPassword')}
-                </a>
+                <a className="float-right">{t('pages.login.forgotPassword')}</a>
               </div>
-              <div className='flex align-center gap-2'>
+              <div className="flex align-center gap-2">
                 <Button block type="primary" htmlType="submit">
                   {t('pages.login.submit')}
                 </Button>

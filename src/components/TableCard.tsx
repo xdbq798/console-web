@@ -17,7 +17,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import {
   arrayMove,
   SortableContext,
-  verticalListSortingStrategy,
+  verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import type { CardProps, CheckboxProps, MenuProps, TableProps } from 'antd';
 import {
@@ -34,7 +34,7 @@ import {
 } from 'antd';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
 import classnames from 'classnames';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface TableCardProps<T> {
@@ -45,6 +45,7 @@ interface TableCardProps<T> {
   extra?: React.ReactNode[];
   isFetching?: boolean;
   createHandle?: () => void;
+  createDisabled?: boolean;
   deleteHandle?: () => void;
   refreshHandle?: () => void;
   tableProps?: Omit<TableProps<T>, 'columns' | 'dataSource' | 'size'>;
@@ -52,7 +53,7 @@ interface TableCardProps<T> {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const TableCard = <T = any>({
+const TableCard = <T = any,>({
   size = sizeTypeMap.large,
   data = [],
   columns = [],
@@ -60,22 +61,20 @@ const TableCard = <T = any>({
   extra = [],
   isFetching = false,
   createHandle,
+  createDisabled = false,
   deleteHandle,
   refreshHandle,
   tableProps = {},
   cardProps = {}
 }: TableCardProps<T>) => {
-  const { t, i18n } = useTranslation();
-  const [columnState, setColumnState] = useState([...columns]);
+  const { t } = useTranslation();
   const [sizeState, setSizeState] = useState<SizeType>(size);
-  const [showAllColumns, setShowAllColumns] = useState<boolean>(true);
-  const [columnMenus, setColumnMenus] = useState(
-    () =>
-      columns.map(column => ({
-        label: column.title,
-        key: column.key as string,
-        checked: true
-      })),
+  const [columnMenus, setColumnMenus] = useState(() =>
+    columns.map(column => ({
+      label: column.title,
+      key: column.key as string,
+      checked: true
+    }))
   )!;
   const colSize = useBreakpoint();
   const isMobile = useMemo(() => {
@@ -83,37 +82,34 @@ const TableCard = <T = any>({
     return isM;
   }, [colSize]);
 
-  const tableSizeItems: MenuProps['items'] = useMemo(() => [
-    {
-      label: t('com.table.large'),
-      key: sizeTypeMap.large
-    },
-    {
-      label: t('com.table.middle'),
-      key: sizeTypeMap.middle
-    },
-    {
-      label: t('com.table.small'),
-      key: sizeTypeMap.small
-    }
-  ], [t, i18n.language]);
-
-  const columnMap = useMemo(() => {
-    return columns.reduce((acc, column) => {
-      acc[column.key] = column;
-      return acc;
-    }, {} as Record<string, TableProps<T>['columns']>)
-  }, [columns]);
-
-  useEffect(() => {
-    setShowAllColumns(columnMenus.every(i => i.checked))
-    const columnState: TableProps<T>['columns'] = []
-    columnMenus.forEach(menu => {
-      if (menu.checked) {
-        columnState.push(columnMap[menu.key])
+  const tableSizeItems: MenuProps['items'] = useMemo(
+    () => [
+      {
+        label: t('com.table.large'),
+        key: sizeTypeMap.large
+      },
+      {
+        label: t('com.table.middle'),
+        key: sizeTypeMap.middle
+      },
+      {
+        label: t('com.table.small'),
+        key: sizeTypeMap.small
       }
-    })
-    setColumnState(columnState)
+    ],
+    [t]
+  );
+
+  const columnMap = useMemo(
+    () => new Map(columns.map(column => [column.key, column])),
+    [columns]
+  );
+  const showAllColumns = columnMenus.every(menu => menu.checked);
+  const columnState = useMemo(() => {
+    return columnMenus.flatMap(menu => {
+      const column = columnMap.get(menu.key);
+      return menu.checked && column ? [column] : [];
+    });
   }, [columnMenus, columnMap]);
 
   // 行宽设置
@@ -124,9 +120,7 @@ const TableCard = <T = any>({
   // 展示全部列
   const onShowAllColumnsChange: CheckboxProps['onChange'] = e => {
     const checked = e.target.checked;
-    setShowAllColumns(checked);
-    setColumnState(checked ? [...columns] : [])
-    setColumnMenus(prevMenus => prevMenus.map(menu => ({ ...menu, checked })))
+    setColumnMenus(prevMenus => prevMenus.map(menu => ({ ...menu, checked })));
   };
 
   // 展示/隐藏某列
@@ -141,7 +135,7 @@ const TableCard = <T = any>({
         }
         return menu;
       });
-    })
+    });
   };
 
   // 重置列
@@ -151,10 +145,9 @@ const TableCard = <T = any>({
         label: column.title,
         key: column.key as string,
         checked: true
-      })),
+      }))
     );
   };
-
 
   const moveItemUp = (key: string) => {
     const localColumnMenus = [...columnMenus];
@@ -166,7 +159,7 @@ const TableCard = <T = any>({
       localColumnMenus[index - 1] = temp;
       index--;
     }
-    setColumnMenus(localColumnMenus)
+    setColumnMenus(localColumnMenus);
   };
 
   const moveItemDown = (key: string) => {
@@ -180,7 +173,7 @@ const TableCard = <T = any>({
       localColumnMenus[index + 1] = temp;
       index++;
     }
-    setColumnMenus(localColumnMenus)
+    setColumnMenus(localColumnMenus);
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -188,9 +181,9 @@ const TableCard = <T = any>({
       return;
     }
     if (active.id !== over.id) {
-      setColumnMenus((prevState) => {
-        const activeIndex = prevState.findIndex((i) => i.key === active.id);
-        const overIndex = prevState.findIndex((i) => i.key === over.id);
+      setColumnMenus(prevState => {
+        const activeIndex = prevState.findIndex(i => i.key === active.id);
+        const overIndex = prevState.findIndex(i => i.key === over.id);
         return arrayMove(prevState, activeIndex, overIndex);
       });
     }
@@ -211,12 +204,12 @@ const TableCard = <T = any>({
       color: token.colorPrimaryText,
       backgroundColor: token.colorBgContainer,
       '.iconTop,.iconBottom': {
-        cursor: 'pointer',
+        cursor: 'pointer'
       },
       '.iconTop:hover,.iconBottom:hover': {
-        color: token.colorPrimaryTextHover,
+        color: token.colorPrimaryTextHover
       }
-    },
+    }
   }));
 
   return (
@@ -227,8 +220,13 @@ const TableCard = <T = any>({
           {/* 新增 */}
           {createHandle && (
             <Tooltip title={t('com.table.card.create')}>
-              <Button type='primary' icon={<PlusCircleOutlined />} onClick={createHandle}>
-              </Button>
+              <Button
+                type="primary"
+                icon={<PlusCircleOutlined />}
+                aria-label={t('com.table.card.create')}
+                disabled={createDisabled}
+                onClick={createHandle}
+              />
             </Tooltip>
           )}
           {/* 刷新 */}
@@ -248,8 +246,8 @@ const TableCard = <T = any>({
             </Popconfirm>
           )}
           {extra}
-          {
-            isMobile ? null : <>
+          {isMobile ? null : (
+            <>
               {/* 行宽设置 */}
               <Dropdown
                 menu={{
@@ -270,17 +268,27 @@ const TableCard = <T = any>({
                       justify="space-between"
                       align="center"
                     >
-                      <Checkbox checked={showAllColumns} onChange={onShowAllColumnsChange}>{t('com.table.card.columnSetting')}</Checkbox>
-                      <Button type="link" onClick={resetColumns}>{t('com.table.card.columnReset')}</Button>
+                      <Checkbox
+                        checked={showAllColumns}
+                        onChange={onShowAllColumnsChange}
+                      >
+                        {t('com.table.card.columnSetting')}
+                      </Checkbox>
+                      <Button type="link" onClick={resetColumns}>
+                        {t('com.table.card.columnReset')}
+                      </Button>
                     </Flex>
                     <Divider style={{ margin: 0 }} />
-                    <div className='column-setting'>
+                    <div className="column-setting">
                       <DndContext
                         modifiers={[restrictToVerticalAxis]}
                         onDragEnd={onDragEnd}
                         id="list-drag-sorting-handler"
                       >
-                        <SortableContext items={columnMenus.map((item) => item.key)} strategy={verticalListSortingStrategy}>
+                        <SortableContext
+                          items={columnMenus.map(item => item.key)}
+                          strategy={verticalListSortingStrategy}
+                        >
                           {columnMenus.map(({ key, checked, label }) => (
                             <SortableListItem key={key} itemKey={key}>
                               <Flex
@@ -291,20 +299,31 @@ const TableCard = <T = any>({
                               >
                                 <Space>
                                   <DragHandle />
-                                  <Checkbox checked={checked} onChange={() => onShowColumnChange(!checked, key)}>
+                                  <Checkbox
+                                    checked={checked}
+                                    onChange={() =>
+                                      onShowColumnChange(!checked, key)
+                                    }
+                                  >
                                     {label as string}
                                   </Checkbox>
                                 </Space>
                                 <Space>
-                                  <Tooltip title={t('com.table.card.columnFixed.left')}>
+                                  <Tooltip
+                                    title={t('com.table.card.columnFixed.left')}
+                                  >
                                     <VerticalAlignTopOutlined
-                                      className='iconTop'
+                                      className="iconTop"
                                       onClick={() => moveItemUp(key)}
                                     />
                                   </Tooltip>
-                                  <Tooltip title={t('com.table.card.columnFixed.right')}>
+                                  <Tooltip
+                                    title={t(
+                                      'com.table.card.columnFixed.right'
+                                    )}
+                                  >
                                     <VerticalAlignBottomOutlined
-                                      className='iconBottom'
+                                      className="iconBottom"
                                       onClick={() => moveItemDown(key)}
                                     />
                                   </Tooltip>
@@ -320,9 +339,9 @@ const TableCard = <T = any>({
                 trigger={['click']}
               >
                 <Button icon={<SettingOutlined />} />
-              </Dropdown></>
-          }
-
+              </Dropdown>
+            </>
+          )}
         </Space>
       }
       {...cardProps}

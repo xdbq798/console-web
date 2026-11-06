@@ -1,30 +1,45 @@
+import { getTableList } from '@/api/table-list';
 import QueryForm from '@/components/QueryForm';
 import TableCard from '@/components/TableCard';
+import type { TableListItem, TableListQueryParams } from '@/types/table-list';
 import { sizeTypeMap } from '@/types/types';
+import { useRequest } from 'ahooks';
 import type { TableColumnsType } from 'antd';
-import { Flex, Space, Tag } from 'antd';
+import { Alert, Flex, Space, Tag } from 'antd';
 import type { TableRowSelection } from 'antd/es/table/interface';
-import React, { useEffect, useState } from 'react';
-import { dataSource, fields } from './mock';
+import type { Dayjs } from 'dayjs';
+import React, { useState } from 'react';
+import { fields } from './fields';
 
-export interface DataType {
-  key: React.Key;
-  name: string;
-  age: number;
-  createAt: string;
-  address: string;
-  tags: string[];
+interface SearchValues {
+  name?: string;
+  gender?: TableListItem['gender'];
+  age?: [number, number];
+  address?: string;
+  createdAt?: Dayjs;
+  createdAtRange?: [Dayjs | null, Dayjs | null];
 }
-
 
 const TableList: React.FC = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [isFetching, setIsFetching] = useState(false);
-  const [data, setData] = useState<DataType[]>([]);
-  const [current, setCurrent] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [query, setQuery] = useState<TableListQueryParams>({
+    page: 1,
+    pageSize: 10
+  });
+  const { data, loading, error, refresh } = useRequest(
+    () => getTableList(query),
+    {
+      refreshDeps: [query],
+      onSuccess: result => {
+        const lastPage = Math.max(1, result.total_pages);
+        if (query.page > lastPage) {
+          setQuery(previous => ({ ...previous, page: lastPage }));
+        }
+      }
+    }
+  );
 
-  const columns: TableColumnsType<DataType> = [
+  const columns: TableColumnsType<TableListItem> = [
     { title: '姓名', key: 'name', dataIndex: 'name' },
     { title: '性别', key: 'gender', dataIndex: 'gender', ellipsis: true },
     { title: '年龄', key: 'age', dataIndex: 'age', ellipsis: true },
@@ -36,8 +51,8 @@ const TableList: React.FC = () => {
       dataIndex: 'tags',
       render: (_, { tags }) => (
         <Flex gap="small" align="center" wrap>
-          {tags.map((tag) => {
-            const color = Math.floor(Math.random() * 10) > 5 ? 'geekblue' : 'green';
+          {tags.map((tag, index) => {
+            const color = index % 2 === 0 ? 'geekblue' : 'green';
             return (
               <Tag color={color} key={tag}>
                 {tag.toUpperCase()}
@@ -45,7 +60,7 @@ const TableList: React.FC = () => {
             );
           })}
         </Flex>
-      ),
+      )
     },
     {
       title: '操作',
@@ -55,65 +70,65 @@ const TableList: React.FC = () => {
           <a>Invite {record.key}</a>
           <a>Delete</a>
         </Space>
-      ),
-    },
+      )
+    }
   ];
-
-  const getMockData = () => {
-    setIsFetching(true)
-    const delay = Math.floor(Math.random() * 1000);
-    setTimeout(() => {
-      setIsFetching(false)
-      setData(dataSource.slice((current - 1) * pageSize, current * pageSize))
-    }, delay);
-  }
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    getMockData();
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    getMockData();
-  }, [current, pageSize]);
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys);
   };
 
-  const rowSelection: TableRowSelection<DataType> = {
+  const rowSelection: TableRowSelection<TableListItem> = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: onSelectChange
   };
 
-
-  const handleQuery = values => {
-    console.log('查询参数:', values);
+  const handleQuery = (values: SearchValues) => {
+    setSelectedRowKeys([]);
+    setQuery({
+      page: 1,
+      pageSize: query.pageSize,
+      name: values.name,
+      gender: values.gender,
+      age_min: values.age?.[0],
+      age_max: values.age?.[1],
+      address: values.address,
+      created_at: values.createdAt?.format('YYYY-MM-DD'),
+      created_from: values.createdAtRange?.[0]?.format('YYYY-MM-DD'),
+      created_to: values.createdAtRange?.[1]?.format('YYYY-MM-DD')
+    });
   };
 
   const handleReset = () => {
-    console.log('表单已重置');
-    setCurrent(1)
-    setPageSize(10)
+    setSelectedRowKeys([]);
+    setQuery({ page: 1, pageSize: 10 });
   };
-
-  const refreshHandle = () => {
-    getMockData();
-  }
 
   return (
     <Flex gap="middle" vertical>
-      <QueryForm fields={fields} onQuery={handleQuery} onReset={handleReset} isFetching={isFetching} />
-      <TableCard<DataType>
+      <QueryForm<SearchValues>
+        fields={fields}
+        onQuery={handleQuery}
+        onReset={handleReset}
+        isFetching={loading}
+      />
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          title="获取列表失败，请点击刷新重试"
+          description={error.message}
+        />
+      )}
+      <TableCard<TableListItem>
         tableCardTitle="Table List"
-        data={data}
+        data={error ? [] : data?.items || []}
         columns={columns}
         size={sizeTypeMap.small}
-        isFetching={isFetching}
-        createHandle={() => { }}
-        deleteHandle={() => { }}
-        refreshHandle={refreshHandle}
+        isFetching={loading}
+        createHandle={() => {}}
+        deleteHandle={() => {}}
+        refreshHandle={refresh}
         extra={[<Tag color="green">Tag</Tag>]}
         tableProps={{
           rowSelection: rowSelection,
@@ -121,15 +136,19 @@ const TableList: React.FC = () => {
             x: 'max-content'
           },
           pagination: {
-            total: dataSource.length,
+            total: error ? 0 : data?.total || 0,
             showTotal: (total, range) => `${range[0]}-${range[1]}/${total}条`,
-            defaultCurrent: 1,
-            defaultPageSize: 10,
-            current: current,
-            pageSize: pageSize,
+            current: query.page,
+            pageSize: query.pageSize,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50, 100],
             onChange: (page, pageSize) => {
-              setCurrent(page)
-              setPageSize(pageSize)
+              setSelectedRowKeys([]);
+              setQuery(previous => ({
+                ...previous,
+                page: pageSize === previous.pageSize ? page : 1,
+                pageSize
+              }));
             }
           }
         }}

@@ -1,0 +1,27 @@
+.pdf-preview {
+  width: 100%;
+  min-width: 0;
+}
+
+.pdf-preview-controls {
+  margin-bottom: 16px;
+}
+
+.pdf-preview-viewport {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+.pdf-preview-viewport .ant-spin-container {
+  min-height: 320px;
+}
+
+.pdf-preview-document {
+  width: 100%;
+}
+
+.pdf-preview-page {
+  width: max-content;
+  margin-inline: auto;
+}

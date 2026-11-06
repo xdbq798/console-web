@@ -1,0 +1,76 @@
+.office-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.office-preview-toolbar > .ant-typography {
+  max-width: min(100%, 400px);
+}
+
+.office-preview-stage {
+  position: relative;
+  height: 640px;
+  max-height: 80vh;
+  min-height: 320px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.office-preview-host {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+.office-preview-document {
+  min-height: 100%;
+  margin: 0 auto;
+  color: #111827;
+  color-scheme: light;
+}
+
+.office-preview-document-ppt {
+  padding: 16px 0;
+}
+
+.office-preview-document-ppt .pptx-preview-slide-wrapper {
+  margin-bottom: 16px;
+}
+
+.office-preview-document-word .docx-wrapper {
+  padding: 24px;
+  background: transparent;
+}
+
+.office-preview-document-word .docx-wrapper > section.docx {
+  flex-shrink: 0;
+  color: #000;
+}
+
+.office-preview-document-excel {
+  height: 100%;
+  background: #fff;
+}
+
+.office-preview-excel-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.office-preview-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}

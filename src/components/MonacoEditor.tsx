@@ -1,119 +1,128 @@
 import { ThemeContext } from '@/context/ThemeContext';
-import Editor, { loader, type Monaco } from '@monaco-editor/react';
-import { theme } from 'antd';
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import cssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker';
-import htmlWorker from 'monaco-editor/esm/vs/language/html/html.worker?worker';
-import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
-import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
-import { configureMonacoYaml } from 'monaco-yaml';
-import { useContext, useEffect, useMemo } from 'react';
-
-// 模式不设置 loader.config，让 Monaco 使用默认的 CDN 路径
-// 如果是内网，请自行配置，比如：将 node_modules/monaco-editor 复制到 plulic 下
-// loader.config({
-//   paths: {
-//     'vs': '/monaco-editor/min/vs' 
-//   }
-// });
+import Editor, { loader, type EditorProps } from '@monaco-editor/react';
+import { Alert, Button, Spin } from 'antd';
+import {
+  Component,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode
+} from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface MonacoEditorProps {
   language: string;
   value: string;
-  options?: object
+  options?: EditorProps['options'];
 }
 
-const MonacoEditor = ({
-  language,
-  value,
-  options = {}
-}: MonacoEditorProps) => {
-  const { defaultTheme } = useContext(ThemeContext);
-  const theme = useMemo(() => {
-    return defaultTheme.mode === 'light' ? 'vs' : 'vs-dark';
-  }, [defaultTheme.mode]);
+class EditorErrorBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
 
-  // 
-  const height = useMemo(() => {
-    return window.innerHeight - 300;
-  }, []);
-  useEffect(() => {
-    // 确保仅在客户端运行
-    if (typeof window !== 'undefined') {
-      window.MonacoEnvironment = {
-        getWorker(_, label) {
-          if (label === 'json') {
-            return new jsonWorker();
-          }
-          if (label === 'css' || label === 'scss' || label === 'less') {
-            return new cssWorker();
-          }
-          if (label === 'html' || label === 'handlebars' || label === 'razor') {
-            return new htmlWorker();
-          }
-          if (label === 'typescript' || label === 'javascript') {
-            return new tsWorker();
-          }
-          // if (label === 'yaml') {
-          //   ✅ Vite 专用 Worker 加载方式
-          //   需要在 src 创建 yaml.worker.js 文件，内容为：import 'monaco-yaml/yaml.worker.js'
-          //   return new Worker(
-          //     new URL('./yaml.worker.js', import.meta.url),
-          //     { type: 'module' }
-          //   );
-          // }
-          return new editorWorker();
-        },
-      };
-    }
-  }, []);
-
-  function handleEditorWillMount(monaco: Monaco) {
-    configureMonacoYaml(monaco, {
-      enableSchemaRequest: true,
-      schemas: [
-        {
-          fileMatch: ['**/.prettierrc.*'],
-          uri: 'https://json.schemastore.org/prettierrc.json'
-        },
-        {
-          fileMatch: ['**/person.yaml'],
-          schema: {
-            type: 'object',
-            properties: {
-              name: {
-                type: 'string',
-                description: 'The person’s display name'
-              },
-              age: {
-                type: 'integer',
-                description: 'How old is the person in years?'
-              },
-              occupation: {
-                enum: ['Delivery person', 'Software engineer', 'Astronaut']
-              }
-            }
-          },
-          uri: 'https://github.com/remcohaszing/monaco-yaml#usage'
-        }],
-    });
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
 
-  return (
-    <Editor
-      theme={theme}
-      height={height}
-      language={language}
-      value={value}
-      options={{ lineNumbers: 'on', tabSize: 2, ...options }}
-      beforeMount={handleEditorWillMount}
-      onValidate={(markers) => {
-        markers.forEach((marker) => {
-          console.error(`${language} 错误:`, marker.message);
-        });
-      }}
-    />
-  );
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
-export default MonacoEditor
+const MonacoEditor = ({ language, value, options }: MonacoEditorProps) => {
+  const { defaultTheme } = useContext(ThemeContext);
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  );
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      if (active) {
+        active = false;
+        setStatus('error');
+      }
+    }, 20_000);
+
+    // 先配置本地实例与 Worker，再挂载 React 编辑器，避免回退到 CDN。
+    void import('./monaco')
+      .then(() => loader.init())
+      .then(() => {
+        if (active) setStatus('ready');
+      })
+      .catch(() => {
+        if (active) setStatus('error');
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [attempt]);
+
+  const loading = (
+    <div className="code-editor-feedback" role="status">
+      <Spin />
+      <span>{t('preview.editor.loading')}</span>
+    </div>
+  );
+
+  if (status === 'error') {
+    return (
+      <div className="code-editor-feedback">
+        <Alert
+          type="error"
+          showIcon
+          title={t('preview.editor.loadFailed')}
+          description={t('preview.editor.loadError')}
+          action={
+            <Button
+              onClick={() => {
+                setStatus('loading');
+                setAttempt(current => current + 1);
+              }}
+            >
+              {t('preview.retry')}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (status === 'loading') return loading;
+
+  return (
+    <EditorErrorBoundary key={attempt} onError={() => setStatus('error')}>
+      <Editor
+        theme={defaultTheme.mode === 'light' ? 'vs' : 'vs-dark'}
+        height="100%"
+        language={language}
+        value={value}
+        loading={loading}
+        options={{
+          lineNumbers: 'on',
+          tabSize: 2,
+          ...options,
+          automaticLayout: true
+        }}
+        onValidate={markers => {
+          markers.forEach(marker => {
+            console.error(`${language} 错误:`, marker.message);
+          });
+        }}
+      />
+    </EditorErrorBoundary>
+  );
+};
+
+export default MonacoEditor;

@@ -1,12 +1,35 @@
 import { useBreakpoint } from '@/hooks/useMediaQuery';
-import { ArrowDownOutlined, ArrowUpOutlined, RedoOutlined, SearchOutlined } from '@ant-design/icons';
-import type { Breakpoint, CascaderProps, FormItemProps, InputProps, SelectProps } from 'antd';
-import { Button, Card, Cascader, Col, DatePicker, Flex, Form, Input, Row, Select, Slider, Switch, TimePicker, } from 'antd';
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  RedoOutlined,
+  SearchOutlined
+} from '@ant-design/icons';
+import type {
+  CascaderProps,
+  FormItemProps,
+  InputProps,
+  SelectProps
+} from 'antd';
+import {
+  Button,
+  Card,
+  Cascader,
+  Col,
+  DatePicker,
+  Flex,
+  Form,
+  Input,
+  Row,
+  Select,
+  Slider,
+  Switch,
+  TimePicker
+} from 'antd';
 import classnames from 'classnames';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const { Option } = Select;
 const DateRangePicker = DatePicker.RangePicker;
 const TimeRangePicker = TimePicker.RangePicker;
 
@@ -89,50 +112,75 @@ export type QueryFormFileds =
   | RenderTimeRangeFiledProps
   | RenderSliderFiledProps;
 
+/** 配置字段即可复用搜索控件，旧名称保留给现有页面。 */
+export type QueryFormField = QueryFormFileds;
+
+export interface QueryFormProps<
+  Values extends object = Record<string, unknown>
+> {
+  fields: QueryFormField[];
+  onQuery?: (values: Values) => void;
+  onReset?: () => void;
+  isFetching?: boolean;
+  initialValues?: Partial<Values>;
+}
+
 const formItemStyle: React.CSSProperties = {
-  marginBottom: '0px',
+  marginBottom: '0px'
 };
 
 // 根据 type 渲染对应组件
-const renderField = (type: QueryFormFileds['type'], field: QueryFormFileds['filed']) => {
+const renderField = (
+  type: QueryFormFileds['type'],
+  field: QueryFormFileds['filed']
+) => {
   switch (type) {
     case FieldType.input:
-      return <Input {...field as InputProps} />;
+      return <Input {...(field as InputProps)} />;
 
     case FieldType.select:
-      return (
-        <Select {...field as SelectProps}>
-          {(field as SelectProps).options?.map((opt) => (
-            <Option key={opt.value} value={opt.value}>
-              {opt.label}
-            </Option>
-          ))}
-        </Select>
-      );
+      return <Select {...(field as SelectProps)} />;
 
     case FieldType.cascader:
-      return <Cascader {...field as RenderCascaderFiledProps['filed']} />;
+      return <Cascader {...(field as RenderCascaderFiledProps['filed'])} />;
 
     case FieldType.switch:
-      return <Switch {...field as Parameters<typeof Switch>[0]} />;
+      return <Switch {...(field as Parameters<typeof Switch>[0])} />;
 
     case FieldType.date:
-      return <DatePicker style={{ width: '100%' }} {...field as Parameters<typeof DatePicker>[0]} />;
+      return (
+        <DatePicker
+          style={{ width: '100%' }}
+          {...(field as Parameters<typeof DatePicker>[0])}
+        />
+      );
 
     case FieldType.dateRange:
-      return <DateRangePicker style={{ width: '100%' }} {...field as Parameters<typeof DateRangePicker>[0]} />;
-
+      return (
+        <DateRangePicker
+          style={{ width: '100%' }}
+          {...(field as Parameters<typeof DateRangePicker>[0])}
+        />
+      );
 
     case FieldType.time:
-      return <TimePicker style={{ width: '100%' }} {...field as Parameters<typeof TimePicker>[0]} />;
+      return (
+        <TimePicker
+          style={{ width: '100%' }}
+          {...(field as Parameters<typeof TimePicker>[0])}
+        />
+      );
 
     case FieldType.timeRange:
-      return <TimeRangePicker style={{ width: '100%' }} {...field as Parameters<typeof TimeRangePicker>[0]} />;
+      return (
+        <TimeRangePicker
+          style={{ width: '100%' }}
+          {...(field as Parameters<typeof TimeRangePicker>[0])}
+        />
+      );
 
     case FieldType.slider:
-      return (
-        <Slider  {...field as Parameters<typeof Slider>[0]} />
-      );
+      return <Slider {...(field as Parameters<typeof Slider>[0])} />;
 
     default:
       console.warn(`Unsupported field type: ${type}`);
@@ -140,97 +188,47 @@ const renderField = (type: QueryFormFileds['type'], field: QueryFormFileds['file
   }
 };
 
-const isRangeType = (type: QueryFormFileds['type']) => type === FieldType.dateRange || type === FieldType.timeRange || type === FieldType.slider;
+const isRangeType = (type: QueryFormFileds['type']) =>
+  type === FieldType.dateRange ||
+  type === FieldType.timeRange ||
+  type === FieldType.slider;
 
 // 响应式栅格配置
 const getColSpan = (type: QueryFormFileds['type']) => {
   const isRange = isRangeType(type);
   return {
-    xs: 24,   // 手机 <576px
-    sm: isRange ? 24 : 12,   // 平板 ≥576px
-    md: isRange ? 24 : 12,   // 中屏 ≥768px
-    lg: isRange ? 12 : 8,    // 笔记本 ≥992px
-    xl: isRange ? 12 : 6,    // 大屏 ≥1200px
-    xxl: isRange ? 8 : 4,   // 超大屏 ≥1600px
+    xs: 24, // 手机 <576px
+    sm: isRange ? 24 : 12, // 平板 ≥576px
+    md: isRange ? 24 : 12, // 中屏 ≥768px
+    lg: isRange ? 12 : 8, // 笔记本 ≥992px
+    xl: isRange ? 8 : 6, // 大屏 ≥1200px
+    xxl: isRange ? 8 : 4 // 超大屏 ≥1600px
   };
 };
 
-const getQueryFormGrid = (totalColSpan: number[], colSize: Breakpoint) => {
-  const grid = []
-  for (let i = 0; i < totalColSpan.length; i++) {
-    if (i === 0) grid.push([]);
-
-    const lastRow: number[] = grid[grid.length - 1];
-    const colSpan = totalColSpan[i];
-    const lastColSpans = lastRow.reduce((sum, val) => sum + val, 0);
-    switch (colSize) {
-      case 'xs':
-        if (i === 0) lastRow.push(colSpan);
-        else grid.push([colSpan]);
-        break;
-      case 'sm':
-        if (lastColSpans == 24 || colSpan == 24) {
-          if (i === 0) lastRow.push(colSpan);
-          else grid.push([colSpan]);
-        } else if (lastColSpans + colSpan <= 24) {
-          lastRow.push(colSpan);
-        } else {
-          grid.push([colSpan]);
-        }
-        break;
-      case 'md':
-        if (lastColSpans == 24 || colSpan == 24) {
-          if (i === 0) lastRow.push(colSpan);
-          else grid.push([colSpan]);
-        } else if (lastColSpans + colSpan <= 24) {
-          lastRow.push(colSpan);
-        } else {
-          grid.push([colSpan]);
-        }
-        break;
-      case 'lg':
-        if (lastColSpans == 24) {
-          if (i === 0) lastRow.push(colSpan);
-          else grid.push([colSpan]);
-        } else if (lastColSpans + colSpan <= 24) {
-          lastRow.push(colSpan);
-        } else {
-          grid.push([colSpan]);
-        }
-        break;
-      case 'xl':
-        if (lastColSpans == 24) {
-          if (i === 0) lastRow.push(colSpan);
-          else grid.push([colSpan]);
-        } else if (lastColSpans + colSpan <= 24) {
-          lastRow.push(colSpan);
-        } else {
-          grid.push([colSpan]);
-        }
-        break;
-      case 'xxl':
-        if (lastColSpans == 24) {
-          if (i === 0) lastRow.push(colSpan);
-          else grid.push([colSpan]);
-        } else if (lastColSpans + colSpan <= 24) {
-          lastRow.push(colSpan);
-        } else {
-          grid.push([colSpan]);
-        }
-        break;
-      default:
+const getQueryFormGrid = (totalColSpan: number[]) => {
+  const grid: number[][] = [];
+  for (const colSpan of totalColSpan) {
+    const lastRow = grid.at(-1);
+    if (
+      !lastRow ||
+      lastRow.reduce((sum, span) => sum + span, 0) + colSpan > 24
+    ) {
+      grid.push([colSpan]);
+    } else {
+      lastRow.push(colSpan);
     }
   }
   return grid;
 };
 
-const QueryForm = ({ fields, onQuery, onReset, isFetching }: {
-  fields: QueryFormFileds[];
-  onQuery?: (values: object) => void;
-  onReset?: () => void;
-  isFetching?: boolean;
-}
-) => {
+const QueryForm = <Values extends object = Record<string, unknown>>({
+  fields,
+  onQuery,
+  onReset,
+  isFetching,
+  initialValues
+}: QueryFormProps<Values>) => {
   const { t } = useTranslation();
   const [form] = Form.useForm();
   const colSize = useBreakpoint();
@@ -238,50 +236,36 @@ const QueryForm = ({ fields, onQuery, onReset, isFetching }: {
     return colSize === 'sm' || colSize === 'xs';
   }, [colSize]);
 
-  const totalColSpan = useMemo(() => fields.map(({ type }) => {
-    const isRange = isRangeType(type);
-    let colSpan = 24;
-    switch (colSize) {
-      case 'xs':
-        colSpan = 24;
-        break;
-      case 'sm':
-        colSpan = isRange ? 24 : 12;
-        break;
-      case 'md':
-        colSpan = isRange ? 24 : 12;
-        break;
-      case 'lg':
-        colSpan = isRange ? 12 : 8;
-        break;
-      case 'xl':
-        colSpan = isRange ? 8 : 6;
-        break;
-      case 'xxl':
-        colSpan = isRange ? 8 : 4;
-        break;
-      default:
-    }
-    return colSpan
-  }), [colSize, fields]);
+  const totalColSpan = useMemo(
+    () => fields.map(({ type }) => getColSpan(type)[colSize]),
+    [colSize, fields]
+  );
 
-  const grid = useMemo(() => getQueryFormGrid(totalColSpan, colSize), [totalColSpan, colSize]);
+  const grid = useMemo(() => getQueryFormGrid(totalColSpan), [totalColSpan]);
   // 预计算显示状态相关数据
   const showExpandBtn = useMemo(() => grid.length > 1, [grid]);
   const showFieldCountState = useMemo(() => grid[0]?.length || 0, [grid]);
 
   const [isShowAllFields, setIsShowAllFields] = useState(false);
 
-  const handleFinish = (values: object) => {
-    console.log('Query values:', values);
-    if (onQuery) onQuery(values);
+  const handleFinish = (values: Values) => {
+    const normalized = Object.fromEntries(
+      Object.entries(values)
+        .map(([name, value]) => [
+          name,
+          typeof value === 'string' ? value.trim() : value
+        ])
+        .filter(
+          ([, value]) => value !== undefined && value !== null && value !== ''
+        )
+    ) as Values;
+    onQuery?.(normalized);
   };
 
   const handleReset = () => {
     form.resetFields();
     if (onReset) onReset();
   };
-
 
   // 收起/展开按钮点击
   const handleToggleShow = () => {
@@ -293,18 +277,31 @@ const QueryForm = ({ fields, onQuery, onReset, isFetching }: {
       <Card>
         <Form
           form={form}
+          initialValues={initialValues}
           onFinish={handleFinish}
           className="query-form"
-          layout='horizontal'
+          layout="horizontal"
         >
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={24} md={20} lg={20} xl={20} xxl={22}>
               <Row gutter={[16, 16]}>
                 {/* 表单字段区域 */}
-                {(isShowAllFields ? fields : fields.slice(0, showFieldCountState)).map(({ type, filed, formItem }, index) => (
-                  <Col key={`${formItem.name || formItem.label}-${index}`} {...getColSpan(type)}>
+                {fields.map(({ type, filed, formItem }, index) => (
+                  <Col
+                    key={`${formItem.name || formItem.label}-${index}`}
+                    {...getColSpan(type)}
+                    style={{
+                      display:
+                        !isShowAllFields && index >= showFieldCountState
+                          ? 'none'
+                          : undefined
+                    }}
+                  >
                     <Form.Item
                       style={formItemStyle}
+                      valuePropName={
+                        type === FieldType.switch ? 'checked' : 'value'
+                      }
                       {...formItem}
                     >
                       {renderField(type, filed)}
@@ -312,11 +309,31 @@ const QueryForm = ({ fields, onQuery, onReset, isFetching }: {
                   </Col>
                 ))}
               </Row>
-            </Col >
-            <Col xs={24} sm={24} md={4} lg={4} xl={4} xxl={2} style={{ position: 'relative' }}>
-              {!isMobile && <div className='absolute top-0 left-2 w-px h-full bg-gray-200'></div>}
-              <Flex gap="small" vertical={!isMobile} justify="center" align="center">
-                <Button type="primary" htmlType="submit" icon={<SearchOutlined />} loading={isFetching}>
+            </Col>
+            <Col
+              xs={24}
+              sm={24}
+              md={4}
+              lg={4}
+              xl={4}
+              xxl={2}
+              style={{ position: 'relative' }}
+            >
+              {!isMobile && (
+                <div className="absolute top-0 left-2 w-px h-full bg-gray-200"></div>
+              )}
+              <Flex
+                gap="small"
+                vertical={!isMobile}
+                justify="center"
+                align="center"
+              >
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  icon={<SearchOutlined />}
+                  loading={isFetching}
+                >
                   {t('com.query.form.search')}
                 </Button>
                 <Button onClick={handleReset} icon={<RedoOutlined />}>
@@ -328,19 +345,27 @@ const QueryForm = ({ fields, onQuery, onReset, isFetching }: {
         </Form>
       </Card>
       {/* 下方箭头指示器 */}
-      {
-        showExpandBtn && <div className={classnames(
-          'absolute -bottom-4 left-1/2 transform -translate-x-1/2',
-          isShowAllFields ? 'animate-none' : 'animate-bounce'  // 只在收起状态有弹跳动画
-        )}>
+      {showExpandBtn && (
+        <div
+          className={classnames(
+            'absolute -bottom-4 left-1/2 transform -translate-x-1/2',
+            isShowAllFields ? 'animate-none' : 'animate-bounce' // 只在收起状态有弹跳动画
+          )}
+        >
           <Button
             shape="circle"
             size="small"
             icon={isShowAllFields ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
             onClick={handleToggleShow}
+            aria-expanded={isShowAllFields}
+            aria-label={t(
+              isShowAllFields
+                ? 'com.query.form.collapse'
+                : 'com.query.form.expand'
+            )}
           />
         </div>
-      }
+      )}
     </div>
   );
 };

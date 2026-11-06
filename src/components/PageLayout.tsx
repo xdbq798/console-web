@@ -17,7 +17,6 @@ import { useBreakpoint } from '@/hooks/useMediaQuery';
 import type { PageHeaderProps } from '@/components/Header';
 import type { SiderDrawerProps } from '@/components/SiderDrawer';
 import type { SiderMenuProps } from '@/components/SiderMenu';
-import type { UserInfo } from '@/types/self';
 import type { MenuProps } from 'antd';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +30,7 @@ const PageLayout: React.FC = () => {
   const { collapsedWidth, siderWidth } = defaultVar;
   const colSize = useBreakpoint();
   const { i18n } = useTranslation();
+  const language = i18n.language;
   const [collapsed, setCollapsed] = useState(false);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<string[]>(['/']);
@@ -42,14 +42,18 @@ const PageLayout: React.FC = () => {
     return isM;
   }, [colSize]);
   console.log('colSize', colSize);
-  const { userInfo } = useAppSelector(selectUser) as { userInfo: UserInfo };
-  const permissions = userInfo.permissions
-    .filter(perm => perm.name.indexOf('menu:') == 0)
-    .map(perm => perm.name);
+  const { userInfo } = useAppSelector(selectUser);
+  const permissions = useMemo(
+    () =>
+      userInfo?.capabilities?.filter(capability =>
+        capability.startsWith('menu:')
+      ) ?? [],
+    [userInfo?.capabilities]
+  );
   const menuTree = useMemo(() => {
     if (permissions.length == 0) return [];
-    return generateRoutes(permissions);
-  }, [permissions, i18n.language]);
+    return generateRoutes(permissions, language);
+  }, [permissions, language]);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -73,9 +77,9 @@ const PageLayout: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, i18n.language]);
 
-  const onOpenChange: MenuProps['onOpenChange'] = (openKeys) => {
+  const onOpenChange: MenuProps['onOpenChange'] = openKeys => {
     setOpenKeys(openKeys.length === 0 ? [] : openKeys);
-  }
+  };
   const getRoute = ({ key }: { key: string }) => {
     navigate(key);
   };
@@ -130,6 +134,7 @@ const PageLayout: React.FC = () => {
     }
   };
 
+  if (!userInfo) return null;
   return (
     <Watermark content={userInfo ? [userInfo.name, userInfo.email] : ''}>
       <div
