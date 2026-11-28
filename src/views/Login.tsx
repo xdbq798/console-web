@@ -1,7 +1,8 @@
 import { useAppDispatch } from '@/store/hooks';
 import { saveUserInfoByAmount } from '@/store/user/userSlice';
 import { LockOutlined, MobileOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Form, Input, message, Tabs } from 'antd';
+import { message } from '@/utils/antd-global';
+import { Button, Checkbox, Form, Input, Tabs } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -53,8 +54,8 @@ const Login: React.FC = () => {
       const urlParams = new URL(window.location.href).searchParams;
       navigate(urlParams.get('redirect') || '/');
     } catch (error) {
+      // 错误提示已由 http 层全局处理，这里只保留日志便于调试。
       console.log('error', error);
-      message.error(error as string);
     }
   };
 

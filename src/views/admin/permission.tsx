@@ -20,13 +20,13 @@ import {
   Button,
   Descriptions,
   Flex,
-  message,
   Modal,
   Popconfirm,
   Space,
   Tag,
   Tooltip
 } from 'antd';
+import { message } from '@/utils/antd-global';
 import dayjs from 'dayjs';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

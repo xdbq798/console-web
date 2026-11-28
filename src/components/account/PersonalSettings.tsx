@@ -7,17 +7,8 @@ import { saveUserInfoByAmount, selectUser } from '@/store/user/userSlice';
 import { setStorage, THEME_MODE } from '@/utils/storage';
 import { MoonOutlined, SunOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
-import {
-  Alert,
-  Form,
-  Input,
-  message,
-  Modal,
-  Radio,
-  Select,
-  Space,
-  Tabs
-} from 'antd';
+import { Alert, Form, Input, Modal, Radio, Select, Space, Tabs } from 'antd';
+import { message } from '@/utils/antd-global';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSummary from './AccountSummary';

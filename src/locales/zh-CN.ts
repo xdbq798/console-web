@@ -192,6 +192,7 @@ const settingDrawer = {
   'pages.permission.unlinkHint':
     '请打开每个角色的权限设置，取消该权限并保存；全部解除关联后再删除。受保护角色的配置仍不可修改。',
   // 404 页面
+  'pages.uploadDemo.title': '断点续传演示',
   'pages.notfound.404.title': '404 页面不存在',
   'pages.notfound.404.subTitle': '抱歉，你访问的页面不存在',
   'pages.notfound.404.backHome': '返回首页',

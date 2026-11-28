@@ -32,6 +32,14 @@ export default [
     icon: 'RobotOutlined'
   },
   {
+    id: 8,
+    pid: 0,
+    permission: 'menu:upload',
+    label: { 'zh-CN': '断点续传', 'en-US': 'Upload' },
+    key: '/upload-demo',
+    icon: 'CloudUploadOutlined'
+  },
+  {
     id: 3,
     pid: 0,
     permission: ['menu:user', 'menu:permission', 'menu:role'],

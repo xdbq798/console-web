@@ -1,7 +1,8 @@
 import { createPermission, updatePermission } from '@/api/permission';
 import type { PermissionFormValues, PermissionInfo } from '@/types/permission';
 import { useRequest } from 'ahooks';
-import { Alert, Form, Input, message, Modal, Switch } from 'antd';
+import { message } from '@/utils/antd-global';
+import { Alert, Form, Input, Modal, Switch } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 interface PermissionFormProps {

@@ -1,5 +1,5 @@
+import { message } from '@/utils/antd-global';
 import { API_PREFIX } from '@/config';
-import { message } from 'antd';
 import { withSessionLock } from './auth-lock';
 import {
   clearAllStorage,
@@ -90,6 +90,14 @@ const sharedRefresh = (): Promise<string> => {
     refreshPromise = null;
   });
   return refreshPromise;
+};
+
+/**
+ * 强制刷新 access_token，供绕过 http 封装的二进制请求（如分片上传）复用 401 刷新链路。
+ */
+export const forceRefreshToken = (): Promise<string> => {
+  if (isAuthSuspended()) throw new HttpError(401, 'Session ended');
+  return sharedRefresh();
 };
 
 // 页面重载后由 HttpOnly Cookie 恢复会话。

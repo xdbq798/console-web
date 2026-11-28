@@ -30,6 +30,12 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: false
         // rewrite: path => path.replace(/^\/api/, '')
+      },
+      // WebSocket（Socket.IO）：必须开启 ws 透传
+      '/socket.io': {
+        target: 'http://localhost:8000',
+        changeOrigin: false,
+        ws: true
       }
     }
   }

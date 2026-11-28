@@ -16,16 +16,20 @@ import type { CardMetaProps } from 'antd';
 import {
   Alert,
   Avatar,
+  Button,
   Card,
   Carousel,
   Col,
   Descriptions,
   Row,
+  Space,
   Statistic,
-  Timeline
+  Timeline,
+  Typography
 } from 'antd';
 import ReactECharts from 'echarts-for-react';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { sendSelfTestNotification } from '@/api/notification';
 
 const contentStyle: React.CSSProperties = {
   height: '160px',
@@ -33,7 +37,7 @@ const contentStyle: React.CSSProperties = {
   fontSize: '48px',
   fontWeight: 'bold',
   lineHeight: '160px',
-  textAlign: 'center',
+  textAlign: 'center'
 };
 
 const gridStyle: React.CSSProperties = {
@@ -58,6 +62,7 @@ const actions = [
 
 const IndexPage: React.FC = () => {
   const { userInfo } = useAppSelector(selectUser) as { userInfo: UserInfo };
+  const [sending, setSending] = useState(false);
 
   const descriptions = useMemo(() => {
     const { name, email, roles } = userInfo;
@@ -114,7 +119,10 @@ const IndexPage: React.FC = () => {
     ];
   }, [userInfo]);
 
-  const getBgColor = () => `#${Math.floor(Math.random() * 0xffffff).toString(16).padEnd(6, '0')}`;
+  const getBgColor = () =>
+    `#${Math.floor(Math.random() * 0xffffff)
+      .toString(16)
+      .padEnd(6, '0')}`;
   return (
     <>
       <Alert title="欢迎来到工作台" type="success" closable />
@@ -229,6 +237,27 @@ const IndexPage: React.FC = () => {
                 }
               ]}
             />
+          </Card>
+          <Card title="系统通知" style={{ marginTop: 16 }}>
+            <Space direction="vertical">
+              <Typography.Text type="secondary">
+                通过 WebSocket 实时推送给当前登录用户
+              </Typography.Text>
+              <Button
+                type="primary"
+                loading={sending}
+                onClick={async () => {
+                  setSending(true);
+                  try {
+                    await sendSelfTestNotification();
+                  } finally {
+                    setSending(false);
+                  }
+                }}
+              >
+                发送测试通知
+              </Button>
+            </Space>
           </Card>
         </Col>
       </Row>

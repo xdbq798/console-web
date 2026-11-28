@@ -3,7 +3,8 @@ import {
   SettingOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { Dropdown, message, Spin, type MenuProps } from 'antd';
+import { message } from '@/utils/antd-global';
+import { Dropdown, Spin, type MenuProps } from 'antd';
 import classNames from 'classnames';
 import React, { useState } from 'react';
 

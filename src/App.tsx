@@ -4,7 +4,7 @@ import RouteTitle from '@/components/RouteTitle';
 import store from '@/store';
 import { saveUserInfoByAmount } from '@/store/user/userSlice';
 import type { ConfigProviderProps, ThemeConfig } from 'antd';
-import { ConfigProvider, Layout } from 'antd';
+import { App as AntdApp, ConfigProvider, Layout } from 'antd';
 import { lazy, Suspense, useMemo } from 'react';
 import {
   createBrowserRouter,
@@ -16,6 +16,7 @@ import {
   type LoaderFunctionArgs
 } from 'react-router-dom';
 import { getCurrentUser } from './api/self';
+import AntdGlobal from './components/AntdGlobal';
 import FullPageLoading from './components/FullPageLoading';
 import './i18n';
 import { ensureSession, HttpError } from './utils/http';
@@ -23,6 +24,7 @@ import { clearAllStorage } from './utils/storage';
 import UserDetailPage from './views/UserDetail';
 import PermissionBoundary from './components/PermissionBoundary';
 import AuthorizationRefresh from './components/AuthorizationRefresh';
+import SystemNotification from './components/SystemNotification';
 import { firstAccessibleAdminPage } from './utils/permissions';
 import { useAppSelector } from './store/hooks';
 import { selectUser } from './store/user/userSlice';
@@ -48,6 +50,7 @@ const User = lazy(() => import('@/views/admin/User'));
 const Role = lazy(() => import('@/views/admin/Role'));
 const Permission = lazy(() => import('@/views/admin/Permission'));
 const TableList = lazy(() => import('@/views/list/TableList'));
+const UploadDemo = lazy(() => import('@/views/UploadDemo'));
 const Markdown = lazy(() => import('@/views/preview/Markdown'));
 const Pdf = lazy(() => import('@/views/preview/Pdf'));
 const Editor = lazy(() => import('@/views/preview/Editor'));
@@ -124,6 +127,7 @@ const router = createBrowserRouter(
         element={
           <>
             <AuthorizationRefresh />
+            <SystemNotification />
             <PageLayout />
           </>
         }
@@ -181,6 +185,15 @@ const router = createBrowserRouter(
           <Route index element={<Navigate to="table-list" replace />} />
           <Route path="table-list" element={<TableList />} />
         </Route>
+        <Route
+          path="upload-demo"
+          element={
+            <PermissionBoundary capability="api:upload:use">
+              <UploadDemo />
+            </PermissionBoundary>
+          }
+          handle={{ title: 'pages.uploadDemo.title' }}
+        />
         <Route path="preview">
           <Route index element={<Navigate to="markdown" replace />} />
           <Route path="markdown" element={<Markdown />} />
@@ -238,11 +251,14 @@ const App = () => {
                 ...defaultTheme
               }}
             >
-              <Suspense fallback={<FullPageLoading />}>
-                <Layout>
-                  <RouterProvider router={router} />
-                </Layout>
-              </Suspense>
+              <AntdApp>
+                <AntdGlobal />
+                <Suspense fallback={<FullPageLoading />}>
+                  <Layout>
+                    <RouterProvider router={router} />
+                  </Layout>
+                </Suspense>
+              </AntdApp>
             </ConfigProvider>
           );
         }}

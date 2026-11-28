@@ -208,6 +208,7 @@ const settingDrawer = {
   'pages.permission.unlinkHint':
     'Open each role’s permission settings, deselect this permission and save. Delete it after all assignments are removed. Protected roles remain protected.',
   // 404 页面
+  'pages.uploadDemo.title': 'Resumable Upload Demo',
   'pages.notfound.404.title': '404 Page Not Found',
   'pages.notfound.404.subTitle': 'Sorry, the page you visited does not exist',
   'pages.notfound.404.backHome': 'Back to Home',
