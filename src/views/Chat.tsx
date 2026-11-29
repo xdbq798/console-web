@@ -43,33 +43,70 @@ export default function Chat() {
     display: 'flex',
     flexDirection: 'column',
     gap: token.margin,
+    '@keyframes chat-fade-in': {
+      from: { opacity: 0, transform: 'translateY(6px)' },
+      to: { opacity: 1, transform: 'translateY(0)' }
+    },
     '.chat-log': {
       height: 'max(320px, calc(100dvh - 390px))',
       overflowY: 'auto',
       overscrollBehavior: 'contain',
-      paddingInline: token.paddingXS
+      paddingInline: token.paddingXS,
+      '&::-webkit-scrollbar': { width: 6 },
+      '&::-webkit-scrollbar-track': { background: 'transparent' },
+      '&::-webkit-scrollbar-thumb': {
+        borderRadius: 3,
+        background: token.colorFill,
+        '&:hover': { background: token.colorFillSecondary }
+      }
     },
+    '.chat-empty': {
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      height: '100%'
+    },
+    '.chat-turn': { animation: 'chat-fade-in 0.24s ease-out' },
     '.chat-message': {
       display: 'flex',
       gap: token.marginSM,
-      marginBottom: token.marginLG
+      marginBottom: token.marginSM,
+      '&.chat-user': { flexDirection: 'row-reverse' }
+    },
+    '.chat-avatar': { flexShrink: 0 },
+    '.chat-avatar-bot': { background: token.colorPrimary },
+    '.chat-avatar-user': {
+      color: token.colorTextSecondary,
+      background: token.colorBgContainer,
+      border: `1px solid ${token.colorSplit}`
     },
     '.chat-bubble': {
       minWidth: 0,
-      flex: 1,
-      padding: token.padding,
+      maxWidth: '82%',
+      padding: `${token.paddingSM}px ${token.padding}px`,
       borderRadius: token.borderRadiusLG,
-      background: token.colorFillQuaternary,
       overflowWrap: 'anywhere',
       lineHeight: 1.7
     },
-    '.chat-prompt': {
-      whiteSpace: 'pre-wrap',
-      background: token.colorPrimaryBg
+    '.chat-bubble-assistant': {
+      flex: '0 1 auto',
+      background: token.colorBgContainer,
+      border: `1px solid ${token.colorSplit}`,
+      boxShadow: token.boxShadowTertiary,
+      borderBottomLeftRadius: 4
     },
+    '.chat-bubble-user': {
+      flex: '0 1 auto',
+      whiteSpace: 'pre-wrap',
+      background: token.colorPrimary,
+      color: token.colorTextLightSolid,
+      borderBottomRightRadius: 4
+    },
+    '.chat-status': { marginTop: token.marginSM },
     '.chat-actions': {
       display: 'flex',
       flexWrap: 'wrap',
+      alignItems: 'center',
       justifyContent: 'space-between',
       gap: token.marginSM
     }
@@ -200,26 +237,36 @@ export default function Chat() {
           }}
         >
           {!turns.length && (
-            <Empty
-              image={<RobotOutlined style={{ fontSize: 56 }} />}
-              description={t('chat.empty')}
-            />
+            <div className="chat-empty">
+              <Empty
+                image={<RobotOutlined style={{ fontSize: 56 }} />}
+                description={t('chat.empty')}
+              />
+            </div>
           )}
           {turns.map(turn => (
-            <div key={turn.id}>
-              <div className="chat-message">
-                <Avatar icon={<UserOutlined />} />
-                <div className="chat-bubble chat-prompt">{turn.prompt}</div>
+            <div key={turn.id} className="chat-turn">
+              <div className="chat-message chat-user">
+                <Avatar
+                  className="chat-avatar chat-avatar-user"
+                  icon={<UserOutlined />}
+                />
+                <div className="chat-bubble chat-bubble-user">
+                  {turn.prompt}
+                </div>
               </div>
               <div className="chat-message">
-                <Avatar icon={<RobotOutlined />} />
-                <div className="chat-bubble">
+                <Avatar
+                  className="chat-avatar chat-avatar-bot"
+                  icon={<RobotOutlined />}
+                />
+                <div className="chat-bubble chat-bubble-assistant">
                   <ChatMarkdown
                     content={turn.reply}
                     streaming={turn.status === 'pending'}
                   />
                   {turn.status === 'pending' && (
-                    <Space>
+                    <Space className="chat-status">
                       <Spin size="small" />
                       <Typography.Text type="secondary">
                         {t('chat.generating')}
@@ -227,12 +274,12 @@ export default function Chat() {
                     </Space>
                   )}
                   {turn.status === 'stopped' && (
-                    <Typography.Text type="secondary">
+                    <Typography.Text type="secondary" className="chat-status">
                       {t('chat.stopped')}
                     </Typography.Text>
                   )}
                   {turn.status === 'error' && (
-                    <Typography.Text type="danger">
+                    <Typography.Text type="danger" className="chat-status">
                       {t('chat.interrupted')}
                     </Typography.Text>
                   )}

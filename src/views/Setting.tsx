@@ -1,167 +1,196 @@
-import QueryForm, { FieldType, type QueryFormFileds } from '@/components/QueryForm';
+import { darkTheme, lightTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/hooks/useTheme';
+import { useTableSize } from '@/hooks/useTableSize';
+import { useAppSelector } from '@/store/hooks';
+import { selectUser } from '@/store/user/userSlice';
+import { getStorage, setStorage, THEME_MODE } from '@/utils/storage';
+import { defaultLocale, enUS } from '@/locales';
+import {
+  AppstoreOutlined,
+  BgColorsOutlined,
+  InfoCircleOutlined,
+  GlobalOutlined
+} from '@ant-design/icons';
+import {
+  App as AntdApp,
+  Card,
+  Descriptions,
+  Divider,
+  Radio,
+  Space,
+  Tag,
+  Typography
+} from 'antd';
+import type { SizeType } from 'antd/es/config-provider/SizeContext';
+import { useTranslation } from 'react-i18next';
+
+const { Title, Text, Paragraph } = Typography;
 
 const SettingPage: React.FC = () => {
-  const fields: QueryFormFileds[] = [
-    {
-      type: FieldType.input,
-      filed: {
-        placeholder: '请输入用户ID',
-        allowClear: true
-      },
-      formItem: {
-        name: 'userid',
-        label: '用户ID'
-      }
-    },
-    {
-      type: FieldType.select,
-      filed: {
-        placeholder: '请选择性别',
-        allowClear: true,
-        options: [
-          { value: 'male', label: '男' },
-          { value: 'female', label: '女' },
-          { value: 'other', label: '其他' }
-        ]
-      },
-      formItem: {
-        name: 'gender',
-        label: '性别'
-      }
-    },
-    {
-      type: FieldType.cascader,
-      filed: {
-        placeholder: '请选择地区',
-        allowClear: true,
-        options: [
-          {
-            value: 'zhejiang',
-            label: '浙江',
-            children: [
-              { value: 'hangzhou', label: '杭州' },
-              { value: 'ningbo', label: '宁波' }
-            ]
-          },
-          {
-            value: 'jiangsu',
-            label: '江苏',
-            children: [
-              { value: 'nanjing', label: '南京' },
-              { value: 'suzhou', label: '苏州' }
-            ]
-          }
-        ],
-      },
-      formItem: {
-        name: 'area',
-        label: '地区',
-      }
-    },
-    {
-      type: FieldType.switch,
-      filed: {},
-      formItem: {
-        name: 'checked',
-        label: '账号是否活跃',
-      }
-    },
-    {
-      type: FieldType.date,
-      filed: {
-        placeholder: '选择注册日期'
-      },
-      formItem: {
-        name: 'createdAt',
-        label: '注册日期',
-      }
-    },
-    {
-      type: FieldType.date,
-      filed: {
-        placeholder: '选择订单日期',
-        showTime: true,
-      },
-      formItem: {
-        name: 'orderDate',
-        label: '订单日期',
-      }
-    },
-    {
-      type: FieldType.dateRange,
-      filed: {
-        placeholder: ['开始日期', '结束日期'], // 修改为数组形式
-      },
-      formItem: {
-        name: 'orderDateRange',
-        label: '订单日期时间',
-      }
-    },
-    {
-      type: FieldType.dateRange,
-      filed: {
-        placeholder: ['开始时间', '结束时间'], // 修改为数组形式
-        showTime: true,
-      },
-      formItem: {
-        name: 'orderDateRange2',
-        label: '订单时间范围2',
-      }
-    },
-    {
-      type: FieldType.time,
-      filed: {
-        placeholder: '选择时间'
-      },
-      formItem: {
-        name: 'time',
-        label: '时间'
-      }
-    },
-    {
-      type: FieldType.timeRange,
-      filed: {
-        placeholder: ['开始时间', '结束时间'], // 修改为数组形式
-      },
-      formItem: {
-        name: 'timeRange',
-        label: '时间范围'
-      }
-    },
-    {
-      type: FieldType.slider,
-      filed: {
-        range: true,
-        marks: {
-          0: '0',
-          50: '50',
-          100: '100'
-        },
-        // defaultValue: [20, 80],
-        min: 0,
-        max: 100,
-        // Slider 需要特殊处理值
-        getValueProps: (value: number[]) => ({ value }),
-        getValueFromEvent: (value: number[]) => value,
-        // tooltip: { open: true, placement: 'bottom' }
-      },
-      formItem: {
-        name: 'score',
-        label: '评分',
-      }
-    }
-  ];
+  const { t, i18n } = useTranslation();
+  const { message } = AntdApp.useApp();
+  const { updateDefaultTheme } = useTheme();
+  const { tableSize, updateTableSize } = useTableSize();
+  const { userInfo } = useAppSelector(selectUser);
 
-  const handleQuery = values => {
-    console.log('查询参数:', values);
+  const themeMode = getStorage(THEME_MODE) || lightTheme.mode;
+  const language = i18n.language;
+
+  const handleThemeChange = (mode: string) => {
+    setStorage(THEME_MODE, mode);
+    updateDefaultTheme(mode === darkTheme.mode ? darkTheme : lightTheme);
+    message.success(t('setting.saved'));
   };
 
-  const handleReset = () => {
-    console.log('表单已重置');
+  const handleTableSizeChange = (size: SizeType) => {
+    updateTableSize(size);
+    message.success(t('setting.saved'));
   };
+
+  const handleLanguageChange = async (lang: string) => {
+    setStorage('locale', lang);
+    document.documentElement.lang = lang;
+    await i18n.changeLanguage(lang);
+    message.success(t('setting.saved'));
+  };
+
+  const cardTitleStyle = { fontSize: 16 };
+
   return (
-    <div>
-      <QueryForm fields={fields} onQuery={handleQuery} onReset={handleReset} />
+    <div style={{ maxWidth: 880, margin: '0 auto' }}>
+      {/* 外观设置 */}
+      <Card
+        title={
+          <Space>
+            <BgColorsOutlined />
+            <span>{t('setting.appearance')}</span>
+          </Space>
+        }
+        styles={{ title: cardTitleStyle }}
+        style={{ marginBottom: 16 }}
+      >
+        <Descriptions column={1} size="middle">
+          <Descriptions.Item label={t('setting.themeMode')}>
+            <Radio.Group
+              value={themeMode}
+              onChange={e => handleThemeChange(e.target.value)}
+              optionType="button"
+              buttonStyle="solid"
+            >
+              <Radio.Button value={lightTheme.mode}>
+                {t('setting.themeLight')}
+              </Radio.Button>
+              <Radio.Button value={darkTheme.mode}>
+                {t('setting.themeDark')}
+              </Radio.Button>
+            </Radio.Group>
+          </Descriptions.Item>
+          <Descriptions.Item label={t('setting.tableSize')}>
+            <Radio.Group
+              value={tableSize}
+              onChange={e => handleTableSizeChange(e.target.value)}
+              optionType="button"
+              buttonStyle="solid"
+            >
+              <Radio.Button value="large">
+                {t('setting.sizeLarge')}
+              </Radio.Button>
+              <Radio.Button value="middle">
+                {t('setting.sizeMiddle')}
+              </Radio.Button>
+              <Radio.Button value="small">
+                {t('setting.sizeSmall')}
+              </Radio.Button>
+            </Radio.Group>
+            <Text type="secondary" style={{ marginLeft: 12 }}>
+              {t('setting.tableSizeHint')}
+            </Text>
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>
+
+      {/* 通用设置 */}
+      <Card
+        title={
+          <Space>
+            <AppstoreOutlined />
+            <span>{t('setting.general')}</span>
+          </Space>
+        }
+        styles={{ title: cardTitleStyle }}
+        style={{ marginBottom: 16 }}
+      >
+        <Descriptions column={1} size="middle">
+          <Descriptions.Item label={t('common.language')}>
+            <Radio.Group
+              value={language}
+              onChange={e => handleLanguageChange(e.target.value)}
+              optionType="button"
+              buttonStyle="solid"
+            >
+              <Radio.Button value={defaultLocale}>简体中文</Radio.Button>
+              <Radio.Button value={enUS}>English</Radio.Button>
+            </Radio.Group>
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>
+
+      {/* 关于系统 */}
+      <Card
+        title={
+          <Space>
+            <GlobalOutlined />
+            <span>{t('setting.about')}</span>
+          </Space>
+        }
+        styles={{ title: cardTitleStyle }}
+      >
+        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+          <Space size="middle" align="center">
+            <InfoCircleOutlined style={{ fontSize: 20, opacity: 0.6 }} />
+            <div>
+              <Title level={5} style={{ margin: 0 }}>
+                {t('setting.appName')}
+              </Title>
+              <Text type="secondary">{t('setting.appDesc')}</Text>
+            </div>
+          </Space>
+          <Divider style={{ margin: '8px 0' }} />
+          <Descriptions column={1} size="small">
+            <Descriptions.Item label={t('setting.env')}>
+              <Tag color="geekblue">{import.meta.env.MODE}</Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label={t('setting.currentUser')}>
+              {userInfo ? (
+                <Space wrap size={4}>
+                  <Tag color="green">{userInfo.name || '-'}</Tag>
+                  {userInfo.is_active ? (
+                    <Tag color="processing">{t('account.active')}</Tag>
+                  ) : (
+                    <Tag>{t('account.inactive')}</Tag>
+                  )}
+                </Space>
+              ) : (
+                '-'
+              )}
+            </Descriptions.Item>
+            <Descriptions.Item label={t('setting.capabilities')}>
+              {userInfo?.capabilities?.length ? (
+                <Space wrap size={4}>
+                  {userInfo.capabilities.map(cap => (
+                    <Tag key={cap}>{cap}</Tag>
+                  ))}
+                </Space>
+              ) : (
+                <Text type="secondary">{t('setting.noCapabilities')}</Text>
+              )}
+            </Descriptions.Item>
+          </Descriptions>
+          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
+            {t('app.copyright.produced')}
+          </Paragraph>
+        </Space>
+      </Card>
     </div>
   );
 };

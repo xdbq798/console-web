@@ -19,6 +19,7 @@ import {
 } from '@ant-design/icons';
 import { useState } from 'react';
 import type { UploadFile } from 'antd';
+import type { RcFile } from 'antd/es/upload';
 
 const STATUS_TEXT: Record<UploadStatus, string> = {
   idle: '等待选择文件',
@@ -139,7 +140,7 @@ export default function UploadDemo() {
     setRawFile(raw);
     setFile({
       ...uploadFile,
-      originFileObj: raw,
+      originFileObj: raw as RcFile,
       name: raw.name,
       size: raw.size
     });

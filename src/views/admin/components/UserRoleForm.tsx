@@ -1,4 +1,5 @@
 import { getUserRoleOptions, updateUserRoles } from '@/api/user';
+import { useTableSize } from '@/hooks/useTableSize';
 import type { RoleInfo } from '@/types/role';
 import type { UserListItem } from '@/types/user';
 import { useRequest } from 'ahooks';
@@ -34,6 +35,7 @@ const UserRoleForm = ({
   onCancel,
   onSuccess
 }: UserRoleFormProps) => {
+  const { tableSize } = useTableSize();
   const [keyword, setKeyword] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const { data, loading, error, refresh } = useRequest(
@@ -247,7 +249,7 @@ const UserRoleForm = ({
               columns={columns}
               dataSource={ready ? filteredRoles : []}
               loading={loading}
-              size="small"
+              size={tableSize}
               scroll={{ x: 650, y: 320 }}
               locale={{ emptyText: '暂无符合条件的角色' }}
               rowSelection={{

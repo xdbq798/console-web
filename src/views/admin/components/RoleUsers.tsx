@@ -1,4 +1,5 @@
 import { getRoleUsers } from '@/api/role';
+import { useTableSize } from '@/hooks/useTableSize';
 import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/store/user/userSlice';
 import type { RoleInfo } from '@/types/role';
@@ -22,6 +23,7 @@ export default function RoleUsers({
   onClose,
   onChanged
 }: RoleUsersProps) {
+  const { tableSize } = useTableSize();
   const { t } = useTranslation();
   const { userInfo } = useAppSelector(selectUser);
   const [params, setParams] = useState({ page: 1, pageSize: 10 });
@@ -45,12 +47,12 @@ export default function RoleUsers({
       ellipsis: true
     },
     {
-      title: t('pages.role.linkedUserEmail'),
+      title: t('common.email'),
       dataIndex: 'email',
       ellipsis: true
     },
     {
-      title: t('pages.role.actions'),
+      title: t('common.actions'),
       key: 'actions',
       width: 140,
       render: (_, user) => (
@@ -67,7 +69,7 @@ export default function RoleUsers({
         width={760}
         title={t('pages.role.linkedUsersTitle', { name: role.display_name })}
         onCancel={onClose}
-        footer={<Button onClick={onClose}>{t('pages.role.cancel')}</Button>}
+        footer={<Button onClick={onClose}>{t('common.cancel')}</Button>}
       >
         <Flex vertical gap="middle">
           <Alert
@@ -83,13 +85,12 @@ export default function RoleUsers({
               type="error"
               showIcon
               title={error.message}
-              action={
-                <Button onClick={refresh}>{t('pages.role.retry')}</Button>
-              }
+              action={<Button onClick={refresh}>{t('common.retry')}</Button>}
             />
           )}
           <Table<UserListItem>
             rowKey="id"
+            size={tableSize}
             columns={columns}
             loading={loading}
             dataSource={error ? [] : (data?.items ?? [])}

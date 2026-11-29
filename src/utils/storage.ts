@@ -1,6 +1,7 @@
 export const TOKEN_KEY = 'access_token';
 export const TOKEN_TYPE = 'token_type';
 export const THEME_MODE = 'themeMode';
+export const TABLE_SIZE = 'tableSize';
 const AUTH_EVENT_KEY = 'auth_event';
 const LOGGED_OUT_KEY = 'auth_logged_out';
 const LEGACY_CREDENTIAL_KEYS = [TOKEN_KEY, TOKEN_TYPE, 'rememberMe'];

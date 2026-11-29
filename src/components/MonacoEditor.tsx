@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 interface MonacoEditorProps {
   language: string;
   value: string;
+  onChange?: (value: string | undefined) => void;
   options?: EditorProps['options'];
 }
 
@@ -35,7 +36,12 @@ class EditorErrorBoundary extends Component<
   }
 }
 
-const MonacoEditor = ({ language, value, options }: MonacoEditorProps) => {
+const MonacoEditor = ({
+  language,
+  value,
+  onChange,
+  options
+}: MonacoEditorProps) => {
   const { defaultTheme } = useContext(ThemeContext);
   const { t } = useTranslation();
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -91,7 +97,7 @@ const MonacoEditor = ({ language, value, options }: MonacoEditorProps) => {
                 setAttempt(current => current + 1);
               }}
             >
-              {t('preview.retry')}
+              {t('common.retry')}
             </Button>
           }
         />
@@ -108,6 +114,7 @@ const MonacoEditor = ({ language, value, options }: MonacoEditorProps) => {
         height="100%"
         language={language}
         value={value}
+        onChange={onChange}
         loading={loading}
         options={{
           lineNumbers: 'on',

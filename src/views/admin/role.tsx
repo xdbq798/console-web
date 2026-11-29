@@ -82,39 +82,25 @@ const Role: React.FC = () => {
         type: FieldType.input,
         formItem: {
           name,
-          label: t(
-            name === 'name' ? 'pages.role.name' : 'pages.role.displayName'
-          )
+          label: t(name === 'name' ? 'pages.role.name' : 'common.displayName')
         },
         filed: {
           allowClear: true,
           maxLength: name === 'name' ? 64 : 128,
           placeholder: t('com.query.form.inputPlaceholder', {
-            label: t(
-              name === 'name' ? 'pages.role.name' : 'pages.role.displayName'
-            )
+            label: t(name === 'name' ? 'pages.role.name' : 'common.displayName')
           })
         }
       })),
       ...[
         [
           'is_active',
-          'pages.role.status',
+          'common.status',
           'pages.role.active',
           'pages.role.inactive'
         ],
-        [
-          'is_editable',
-          'pages.role.isEditable',
-          'pages.role.yes',
-          'pages.role.no'
-        ],
-        [
-          'is_deletable',
-          'pages.role.isDeletable',
-          'pages.role.yes',
-          'pages.role.no'
-        ]
+        ['is_editable', 'common.isEditable', 'common.yes', 'common.no'],
+        ['is_deletable', 'common.isDeletable', 'common.yes', 'common.no']
       ].map(([name, label, yes, no]) => ({
         type: FieldType.select,
         formItem: { name, label: t(label) },
@@ -278,14 +264,14 @@ const Role: React.FC = () => {
         ellipsis: true
       },
       {
-        title: t('pages.role.displayName'),
+        title: t('common.displayName'),
         key: 'display_name',
         dataIndex: 'display_name',
         width: 180,
         ellipsis: true
       },
       {
-        title: t('pages.role.description'),
+        title: t('common.description'),
         key: 'description',
         dataIndex: 'description',
         width: 320,
@@ -293,7 +279,7 @@ const Role: React.FC = () => {
         render: (_, record) => record.description?.trim() || '-'
       },
       {
-        title: t('pages.role.status'),
+        title: t('common.status'),
         key: 'is_active',
         dataIndex: 'is_active',
         width: 100,
@@ -327,7 +313,7 @@ const Role: React.FC = () => {
         )
       },
       {
-        title: t('pages.role.actions'),
+        title: t('common.actions'),
         key: 'actions',
         width: 310,
         render: (_, record) => (
@@ -357,7 +343,7 @@ const Role: React.FC = () => {
                   }
                   onClick={() => handleEdit(record)}
                 >
-                  {t('pages.role.edit')}
+                  {t('common.edit')}
                 </Button>
               </Tooltip>
             )}
@@ -367,8 +353,8 @@ const Role: React.FC = () => {
                   name: record.display_name
                 })}
                 description={t('pages.role.deleteDescription')}
-                okText={t('pages.role.delete')}
-                cancelText={t('pages.role.cancel')}
+                okText={t('common.delete')}
+                cancelText={t('common.cancel')}
                 okButtonProps={{ danger: true }}
                 disabled={
                   busy ||
@@ -397,7 +383,7 @@ const Role: React.FC = () => {
                       record.user_count > 0
                     }
                   >
-                    {t('pages.role.delete')}
+                    {t('common.delete')}
                   </Button>
                 </Tooltip>
               </Popconfirm>
@@ -449,7 +435,7 @@ const Role: React.FC = () => {
               }}
               loading={loading}
             >
-              {t('pages.role.retry')}
+              {t('common.retry')}
             </Button>
           }
         />

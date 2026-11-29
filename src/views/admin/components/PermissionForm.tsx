@@ -63,7 +63,7 @@ const PermissionForm: React.FC<PermissionFormProps> = ({
           ? 'pages.permission.editTitle'
           : 'pages.permission.createTitle'
       )}
-      okText={t('pages.permission.save')}
+      okText={t('common.save')}
       cancelText={t('common.cancel')}
       confirmLoading={loading}
       cancelButtonProps={{ disabled: loading }}
@@ -116,7 +116,7 @@ const PermissionForm: React.FC<PermissionFormProps> = ({
         </Form.Item>
         <Form.Item
           name="display_name"
-          label={t('pages.permission.displayName')}
+          label={t('common.displayName')}
           rules={[
             {
               required: true,
@@ -128,12 +128,12 @@ const PermissionForm: React.FC<PermissionFormProps> = ({
         >
           <Input maxLength={256} />
         </Form.Item>
-        <Form.Item name="description" label={t('pages.permission.description')}>
+        <Form.Item name="description" label={t('common.description')}>
           <Input.TextArea rows={3} />
         </Form.Item>
         <Form.Item
           name="is_editable"
-          label={t('pages.permission.isEditable')}
+          label={t('common.isEditable')}
           valuePropName="checked"
           extra={t('pages.permission.editableHint')}
         >
@@ -141,7 +141,7 @@ const PermissionForm: React.FC<PermissionFormProps> = ({
         </Form.Item>
         <Form.Item
           name="is_deletable"
-          label={t('pages.permission.isDeletable')}
+          label={t('common.isDeletable')}
           valuePropName="checked"
         >
           <Switch />

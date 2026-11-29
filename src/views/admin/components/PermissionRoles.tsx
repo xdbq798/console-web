@@ -1,4 +1,5 @@
 import { getPermissionRoles } from '@/api/permission';
+import { useTableSize } from '@/hooks/useTableSize';
 import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/store/user/userSlice';
 import type { PermissionInfo } from '@/types/permission';
@@ -22,6 +23,7 @@ export default function PermissionRoles({
   onClose,
   onChanged
 }: PermissionRolesProps) {
+  const { tableSize } = useTableSize();
   const { t } = useTranslation();
   const { userInfo } = useAppSelector(selectUser);
   const [params, setParams] = useState({ page: 1, pageSize: 10 });
@@ -41,12 +43,12 @@ export default function PermissionRoles({
   const columns: TableColumnsType<RoleInfo> = [
     { title: t('pages.role.name'), dataIndex: 'name', ellipsis: true },
     {
-      title: t('pages.role.displayName'),
+      title: t('common.displayName'),
       dataIndex: 'display_name',
       ellipsis: true
     },
     {
-      title: t('pages.role.actions'),
+      title: t('common.actions'),
       key: 'actions',
       width: 140,
       render: (_, role) => (
@@ -65,9 +67,7 @@ export default function PermissionRoles({
           name: permission.display_name
         })}
         onCancel={onClose}
-        footer={
-          <Button onClick={onClose}>{t('pages.permission.close')}</Button>
-        }
+        footer={<Button onClick={onClose}>{t('common.close')}</Button>}
       >
         <Flex vertical gap="middle">
           <Alert
@@ -83,13 +83,12 @@ export default function PermissionRoles({
               type="error"
               showIcon
               title={error.message}
-              action={
-                <Button onClick={refresh}>{t('pages.role.retry')}</Button>
-              }
+              action={<Button onClick={refresh}>{t('common.retry')}</Button>}
             />
           )}
           <Table<RoleInfo>
             rowKey="id"
+            size={tableSize}
             columns={columns}
             loading={loading}
             dataSource={error ? [] : (data?.items ?? [])}

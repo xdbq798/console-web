@@ -9,10 +9,10 @@ import {
 } from 'echarts/components';
 
 // 引入需要的图表类型
-import { BarChart, LineChart, PieChart } from 'echarts/charts';
+import { BarChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
 
 // 引入渲染器（Canvas 或 SVG）
-import { CanvasRenderer } from 'echarts/renderers';
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers';
 
 // 注册所需组件和图表
 echarts.use([
@@ -23,7 +23,9 @@ echarts.use([
   LineChart,
   BarChart,
   PieChart,
-  CanvasRenderer
+  ScatterChart,
+  CanvasRenderer,
+  SVGRenderer
 ]);
 
 export default echarts;

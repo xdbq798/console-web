@@ -6,7 +6,7 @@ import ExcelJS, {
   type Worksheet
 } from 'exceljs';
 import JSZip from 'jszip';
-import * as echarts from 'echarts';
+import echarts from '@/utils/echarts';
 import {
   cellText,
   cellScalar,

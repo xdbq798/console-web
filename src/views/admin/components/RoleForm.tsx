@@ -26,12 +26,12 @@ const RoleForm: React.FC<RoleFormProps> = ({
 
   return (
     <Modal
-      title={t(role ? 'pages.role.edit' : 'pages.role.create')}
+      title={t(role ? 'common.edit' : 'pages.role.create')}
       open={open}
       forceRender
       confirmLoading={loading}
-      okText={t('pages.role.save')}
-      cancelText={t('pages.role.cancel')}
+      okText={t('common.save')}
+      cancelText={t('common.cancel')}
       cancelButtonProps={{ disabled: loading }}
       closable={!loading}
       keyboard={!loading}
@@ -70,7 +70,7 @@ const RoleForm: React.FC<RoleFormProps> = ({
         </Form.Item>
         <Form.Item
           name="display_name"
-          label={t('pages.role.displayName')}
+          label={t('common.displayName')}
           rules={[
             {
               required: true,
@@ -82,12 +82,12 @@ const RoleForm: React.FC<RoleFormProps> = ({
         >
           <Input maxLength={128} />
         </Form.Item>
-        <Form.Item name="description" label={t('pages.role.description')}>
+        <Form.Item name="description" label={t('common.description')}>
           <Input.TextArea rows={3} />
         </Form.Item>
         <Form.Item
           name="is_active"
-          label={t('pages.role.status')}
+          label={t('common.status')}
           valuePropName="checked"
         >
           <Switch

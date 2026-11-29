@@ -1,4 +1,5 @@
 import { getRolePermissionOptions, updateRolePermissions } from '@/api/role';
+import { useTableSize } from '@/hooks/useTableSize';
 import type { PermissionIdType } from '@/types/common';
 import type { PermissionInfo } from '@/types/permission';
 import type { RoleInfo } from '@/types/role';
@@ -37,6 +38,7 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
   onSuccess
 }) => {
   const { t } = useTranslation();
+  const { tableSize } = useTableSize();
   const [messageApi, contextHolder] = message.useMessage();
   const [keyword, setKeyword] = useState('');
   const [selectedIds, setSelectedIds] = useState<PermissionIdType[]>([]);
@@ -86,13 +88,13 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
         ellipsis: true
       },
       {
-        title: t('pages.permission.displayName'),
+        title: t('common.displayName'),
         dataIndex: 'display_name',
         width: 200,
         ellipsis: true
       },
       {
-        title: t('pages.permission.description'),
+        title: t('common.description'),
         dataIndex: 'description',
         render: value => value || '-'
       }
@@ -140,7 +142,7 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
       footer={
         <Space>
           <Button disabled={saving} onClick={onCancel}>
-            {t(editable ? 'pages.role.cancel' : 'pages.role.close')}
+            {t(editable ? 'common.cancel' : 'common.close')}
           </Button>
           {editable && (
             <Button
@@ -149,7 +151,7 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
               disabled={!ready || !hasChanges}
               onClick={handleSave}
             >
-              {t('pages.role.save')}
+              {t('common.save')}
             </Button>
           )}
         </Space>
@@ -176,7 +178,7 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
             description={error.message}
             action={
               <Button loading={loading} onClick={refresh}>
-                {t('pages.role.retry')}
+                {t('common.retry')}
               </Button>
             }
           />
@@ -248,10 +250,10 @@ const RolePermissionForm: React.FC<RolePermissionFormProps> = ({
         />
         <Table<PermissionInfo>
           rowKey="id"
+          size={tableSize}
           columns={columns}
           dataSource={ready ? filteredPermissions : []}
           loading={loading}
-          size="small"
           scroll={{ x: 700, y: 300 }}
           locale={{ emptyText: t('pages.role.permissionsEmpty') }}
           rowSelection={

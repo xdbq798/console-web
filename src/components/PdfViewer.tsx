@@ -99,7 +99,7 @@ function PdfDocument({ file, onRetry }: PdfDocumentProps) {
       description={description}
       action={
         <Button icon={<ReloadOutlined />} onClick={retry}>
-          {t('preview.retry')}
+          {t('common.retry')}
         </Button>
       }
     />

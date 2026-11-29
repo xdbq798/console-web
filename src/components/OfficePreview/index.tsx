@@ -249,7 +249,7 @@ const OfficePreview = ({
                     icon={<ReloadOutlined />}
                     onClick={() => source && openSource({ ...source })}
                   >
-                    {t('preview.retry')}
+                    {t('common.retry')}
                   </Button>
                 </Space>
               </div>

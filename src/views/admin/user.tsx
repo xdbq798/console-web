@@ -9,7 +9,6 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { saveUserInfoByAmount, selectUser } from '@/store/user/userSlice';
 import { hasCapability } from '@/utils/permissions';
 import type { PageBaseParams } from '@/types/common';
-import { sizeTypeMap } from '@/types/types';
 import type { UserDetail, UserListItem, UserQueryParams } from '@/types/user';
 import { useRequest } from 'ahooks';
 import type { TableColumnsType } from 'antd';
@@ -81,8 +80,8 @@ const UserPage: FC = () => {
   const fields = useMemo<QueryFormField[]>(
     () => [
       ...[
-        { name: 'name', label: 'com.query.form.name', maxLength: 128 },
-        { name: 'email', label: 'com.query.form.email', maxLength: 256 }
+        { name: 'name', label: 'common.name', maxLength: 128 },
+        { name: 'email', label: 'common.email', maxLength: 256 }
       ].map(({ name, label, maxLength }) => ({
         type: FieldType.input,
         formItem: { name, label: t(label) },
@@ -96,7 +95,7 @@ const UserPage: FC = () => {
       })),
       {
         type: FieldType.select,
-        formItem: { name: 'is_active', label: t('com.query.form.status') },
+        formItem: { name: 'is_active', label: t('common.status') },
         filed: {
           allowClear: true,
           placeholder: t('com.query.form.all'),
@@ -265,7 +264,6 @@ const UserPage: FC = () => {
         tableCardTitle="用户列表"
         data={error ? [] : data?.items || []}
         columns={columns}
-        size={sizeTypeMap.small}
         isFetching={loading}
         refreshHandle={refresh}
         createHandle={hasPermission('create') ? handleCreate : undefined}

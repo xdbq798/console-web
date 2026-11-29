@@ -1,6 +1,6 @@
 # React Console UI
 
-> 基于 `vite` 创建的 `react` + `typescript` 项目，为 [console-server](https://github.com/heinfy/console_server) 提供前端界面。
+> 基于 `vite` 创建的 `react` + `typescript` 项目，为 [console-server](https://github.com/xdbq798/console_server) 提供前端界面。
 >
 > UI 界面使用 `ant-design` 组件库构建，界面风格参考 [`ant-design-pro`](https://preview.pro.ant.design/) 。
 
@@ -73,7 +73,7 @@ npm run test:permissions
 
 ## Console Server
 
-[console-server](https://github.com/heinfy/console_server)
+[console-server](https://github.com/xdbq798/console_server)
 
 ### 登录凭证存储
 

@@ -1,4 +1,4 @@
-import useEmotionCss from "@/hooks/useEmotionCss";
+import useEmotionCss from '@/hooks/useEmotionCss';
 import { CopyrightOutlined, GithubOutlined } from '@ant-design/icons';
 import { Layout } from 'antd';
 import classNames from 'classnames';
@@ -19,13 +19,12 @@ export const DefaultFooter = () => {
     {
       key: 'github',
       title: <GithubOutlined />,
-      href: 'https://github.com/heinfy',
+      href: 'https://github.com/xdbq798',
       blankTarget: true
-    },
+    }
   ];
 
   const listClassName = useEmotionCss(({ token }) => ({
-    marginBlockEnd: 8,
     color: token.colorTextSecondary,
     '&-link': {
       color: token.colorTextSecondary,
@@ -39,29 +38,41 @@ export const DefaultFooter = () => {
     }
   }));
 
-  const copyrightClassName = useEmotionCss(({ token }) => ({ color: token.colorText }));
+  const copyrightClassName = useEmotionCss(({ token }) => ({
+    color: token.colorText
+  }));
+
+  const rowClassName = useEmotionCss(() => ({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8
+  }));
 
   return (
-    <Footer className='p-0 bg-none'>
+    <Footer className="p-0 bg-none">
       <div className="mt-2 mb-2 px-4 py-0 text-center bg-none">
-        {links.length > 0 && (
-          <div className={listClassName}>
-            {links.map(link => (
-              <a
-                key={link.key}
-                title={link.key}
-                target={link.blankTarget ? '_blank' : '_self'}
-                href={link.href}
-                rel="noreferrer"
-              >
-                {link.title}
-              </a>
-            ))}
+        <div className={rowClassName}>
+          {links.length > 0 && (
+            <div className={listClassName}>
+              {links.map(link => (
+                <a
+                  key={link.key}
+                  title={link.key}
+                  target={link.blankTarget ? '_blank' : '_self'}
+                  href={link.href}
+                  rel="noreferrer"
+                >
+                  {link.title}
+                </a>
+              ))}
+            </div>
+          )}
+          <div className={classNames(copyrightClassName, 'text-sm')}>
+            <CopyrightOutlined /> {new Date().getFullYear()}{' '}
+            {t('app.copyright.produced')}
           </div>
-        )}
-        <div className={classNames(copyrightClassName, 'text-sm')}>
-          <CopyrightOutlined /> {new Date().getFullYear()}{' '}
-          {t('app.copyright.produced')}
         </div>
       </div>
     </Footer>

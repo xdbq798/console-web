@@ -11,7 +11,7 @@ export default function NotFoundPage() {
         subTitle={t('pages.notfound.404.subTitle')}
         extra={
           <Button type="primary" onClick={() => window.location.replace('/')}>
-            {t('pages.notfound.404.backHome')}
+            {t('common.backHome')}
           </Button>
         }
       />

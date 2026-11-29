@@ -94,6 +94,16 @@ export default [
     icon: 'GroupOutlined'
   },
   {
+    id: 9,
+    pid: 0,
+    label: {
+      'zh-CN': '通知中心',
+      'en-US': 'Notifications'
+    },
+    key: '/notifications',
+    icon: 'BellOutlined'
+  },
+  {
     id: 41,
     pid: 4,
     label: {
@@ -163,6 +173,16 @@ export default [
     label: { 'zh-CN': 'Excel 预览', 'en-US': 'Excel Preview' },
     key: '/preview/excel',
     icon: 'FileExcelOutlined'
+  },
+  {
+    id: 10,
+    pid: 0,
+    label: {
+      'zh-CN': '测试页面',
+      'en-US': 'Test'
+    },
+    key: '/test',
+    icon: 'ExperimentOutlined'
   },
   {
     id: 5,

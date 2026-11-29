@@ -1,5 +1,7 @@
 import { notification } from '@/utils/antd-global';
+import { Button } from 'antd';
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { disconnectSocket, ensureSocket } from '@/utils/socket';
 import { clearAllStorage, isAuthSuspended } from '@/utils/storage';
 
@@ -14,12 +16,16 @@ export interface NoticePayload {
 
 /**
  * 系统通知：登录后建立 WebSocket 连接并订阅 "notice" 事件，
- * 收到推送即弹出 antd 通知。卸载（退出登录）时断开连接。
+ * 收到推送即弹出 antd 通知；弹窗带“查看详情”按钮，点击后跳转
+ * 通知详情页（/notifications/:id）查看完整内容（id 与推送载荷同源）。
+ * 卸载（退出登录）时断开连接。
  *
  * 额外订阅 "force_logout"（账号被管理员停用）：弹出错误通知后
  * 清除凭证并跳转登录页；跨标签页由 storage 广播自动同步退出。
  */
 export default function SystemNotification() {
+  const navigate = useNavigate();
+
   useEffect(() => {
     const socket = ensureSocket();
     if (!socket) return;
@@ -29,7 +35,21 @@ export default function SystemNotification() {
         message: data.title,
         description: data.content,
         key: data.id,
-        placement: 'topRight'
+        placement: 'topRight',
+        // 带操作按钮的通知给足点击时间，超时自动关闭
+        duration: 10,
+        btn: (
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => {
+              navigate(`/notifications/${data.id}`);
+              notification.destroy(data.id);
+            }}
+          >
+            查看详情
+          </Button>
+        )
       });
     };
 
@@ -59,7 +79,7 @@ export default function SystemNotification() {
       // 组件卸载意味着退出登录，释放整个连接
       disconnectSocket();
     };
-  }, []);
+  }, [navigate]);
 
   return null;
 }

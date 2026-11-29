@@ -12,7 +12,6 @@ import { useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/store/user/userSlice';
 import type { PageBaseParams, PermissionIdType } from '@/types/common';
 import type { PermissionInfo, PermissionQueryParams } from '@/types/permission';
-import { sizeTypeMap } from '@/types/types';
 import { useRequest } from 'ahooks';
 import type { TableColumnsType } from 'antd';
 import {
@@ -148,9 +147,7 @@ const PermissionPage: React.FC = () => {
         formItem: {
           name,
           label: t(
-            name === 'name'
-              ? 'pages.permission.name'
-              : 'pages.permission.displayName'
+            name === 'name' ? 'pages.permission.name' : 'common.displayName'
           )
         },
         filed: {
@@ -158,16 +155,14 @@ const PermissionPage: React.FC = () => {
           maxLength: name === 'name' ? 128 : 256,
           placeholder: t('com.query.form.inputPlaceholder', {
             label: t(
-              name === 'name'
-                ? 'pages.permission.name'
-                : 'pages.permission.displayName'
+              name === 'name' ? 'pages.permission.name' : 'common.displayName'
             )
           })
         }
       })),
       ...[
-        ['is_editable', 'pages.permission.isEditable'],
-        ['is_deletable', 'pages.permission.isDeletable']
+        ['is_editable', 'common.isEditable'],
+        ['is_deletable', 'common.isDeletable']
       ].map(([name, label]) => ({
         type: FieldType.select,
         formItem: { name, label: t(label) },
@@ -175,8 +170,8 @@ const PermissionPage: React.FC = () => {
           allowClear: true,
           placeholder: t('com.query.form.all'),
           options: [
-            { value: 'true', label: t('pages.permission.yes') },
-            { value: 'false', label: t('pages.permission.no') }
+            { value: 'true', label: t('common.yes') },
+            { value: 'false', label: t('common.no') }
           ]
         }
       }))
@@ -194,13 +189,13 @@ const PermissionPage: React.FC = () => {
         ellipsis: true
       },
       {
-        title: t('pages.permission.displayName'),
+        title: t('common.displayName'),
         key: 'display_name',
         dataIndex: 'display_name',
         ellipsis: true
       },
       {
-        title: t('pages.permission.description'),
+        title: t('common.description'),
         key: 'description',
         dataIndex: 'description',
         ellipsis: true,
@@ -208,24 +203,24 @@ const PermissionPage: React.FC = () => {
           description || '-'
       },
       {
-        title: t('pages.permission.isEditable'),
+        title: t('common.isEditable'),
         key: 'is_editable',
         dataIndex: 'is_editable',
         width: 100,
         render: (isEditable: boolean) => (
           <Tag color={isEditable ? 'green' : 'default'}>
-            {t(isEditable ? 'pages.permission.yes' : 'pages.permission.no')}
+            {t(isEditable ? 'common.yes' : 'common.no')}
           </Tag>
         )
       },
       {
-        title: t('pages.permission.isDeletable'),
+        title: t('common.isDeletable'),
         key: 'is_deletable',
         dataIndex: 'is_deletable',
         width: 100,
         render: (isDeletable: boolean) => (
           <Tag color={isDeletable ? 'green' : 'default'}>
-            {t(isDeletable ? 'pages.permission.yes' : 'pages.permission.no')}
+            {t(isDeletable ? 'common.yes' : 'common.no')}
           </Tag>
         )
       },
@@ -253,7 +248,7 @@ const PermissionPage: React.FC = () => {
         )
       },
       {
-        title: t('pages.permission.createdAt'),
+        title: t('common.createdAt'),
         key: 'created_at',
         dataIndex: 'created_at',
         width: 180,
@@ -261,7 +256,7 @@ const PermissionPage: React.FC = () => {
           dayjs(createdAt).format('YYYY-MM-DD HH:mm:ss')
       },
       {
-        title: t('pages.permission.updatedAt'),
+        title: t('common.updatedAt'),
         key: 'updated_at',
         dataIndex: 'updated_at',
         width: 180,
@@ -269,7 +264,7 @@ const PermissionPage: React.FC = () => {
           dayjs(updatedAt).format('YYYY-MM-DD HH:mm:ss')
       },
       {
-        title: t('pages.permission.actions'),
+        title: t('common.actions'),
         key: 'actions',
         fixed: 'right',
         width: 210,
@@ -298,7 +293,7 @@ const PermissionPage: React.FC = () => {
                 }
                 onClick={() => loadDetail(record.id, 'edit')}
               >
-                {t('pages.permission.edit')}
+                {t('common.edit')}
               </Button>
             )}
             {canDelete && (
@@ -343,7 +338,7 @@ const PermissionPage: React.FC = () => {
                     }
                     loading={deleting && deleteParams[0] === record.id}
                   >
-                    {t('pages.permission.delete')}
+                    {t('common.delete')}
                   </Button>
                 </Tooltip>
               </Popconfirm>
@@ -394,7 +389,7 @@ const PermissionPage: React.FC = () => {
           title={t('pages.permission.loadFailure')}
           action={
             <Button onClick={refresh} loading={loading}>
-              {t('pages.permission.retry')}
+              {t('common.retry')}
             </Button>
           }
         />
@@ -404,7 +399,6 @@ const PermissionPage: React.FC = () => {
         tableCardTitle={t('pages.permission.title')}
         data={error ? [] : (data?.items ?? [])}
         columns={columns}
-        size={sizeTypeMap.small}
         isFetching={loading}
         refreshHandle={refresh}
         createHandle={canCreate ? handleCreate : undefined}
@@ -449,7 +443,7 @@ const PermissionPage: React.FC = () => {
           onCancel={() => setViewingPermission(null)}
           footer={
             <Button onClick={() => setViewingPermission(null)}>
-              {t('pages.permission.close')}
+              {t('common.close')}
             </Button>
           }
         >
@@ -465,30 +459,26 @@ const PermissionPage: React.FC = () => {
               },
               {
                 key: 'display_name',
-                label: t('pages.permission.displayName'),
+                label: t('common.displayName'),
                 children: viewingPermission.display_name
               },
               {
                 key: 'description',
-                label: t('pages.permission.description'),
+                label: t('common.description'),
                 children: viewingPermission.description || '-'
               },
               {
                 key: 'is_editable',
-                label: t('pages.permission.isEditable'),
+                label: t('common.isEditable'),
                 children: t(
-                  viewingPermission.is_editable
-                    ? 'pages.permission.yes'
-                    : 'pages.permission.no'
+                  viewingPermission.is_editable ? 'common.yes' : 'common.no'
                 )
               },
               {
                 key: 'is_deletable',
-                label: t('pages.permission.isDeletable'),
+                label: t('common.isDeletable'),
                 children: t(
-                  viewingPermission.is_deletable
-                    ? 'pages.permission.yes'
-                    : 'pages.permission.no'
+                  viewingPermission.is_deletable ? 'common.yes' : 'common.no'
                 )
               },
               {
@@ -509,14 +499,14 @@ const PermissionPage: React.FC = () => {
               },
               {
                 key: 'created_at',
-                label: t('pages.permission.createdAt'),
+                label: t('common.createdAt'),
                 children: dayjs(viewingPermission.created_at).format(
                   'YYYY-MM-DD HH:mm:ss'
                 )
               },
               {
                 key: 'updated_at',
-                label: t('pages.permission.updatedAt'),
+                label: t('common.updatedAt'),
                 children: dayjs(viewingPermission.updated_at).format(
                   'YYYY-MM-DD HH:mm:ss'
                 )

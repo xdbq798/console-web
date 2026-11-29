@@ -54,7 +54,7 @@ const PersonalCenter = ({ onClose, onEdit }: PersonalCenterProps) => {
       styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
       footer={
         <Space>
-          <Button onClick={onClose}>{t('account.close')}</Button>
+          <Button onClick={onClose}>{t('common.close')}</Button>
           <Button type="primary" icon={<EditOutlined />} onClick={onEdit}>
             {t('account.editProfile')}
           </Button>
@@ -68,7 +68,7 @@ const PersonalCenter = ({ onClose, onEdit }: PersonalCenterProps) => {
             showIcon
             title={t('account.loadFailure')}
             description={error.message}
-            action={<Button onClick={refresh}>{t('account.retry')}</Button>}
+            action={<Button onClick={refresh}>{t('common.retry')}</Button>}
           />
         )}
         <Spin spinning={loading}>
@@ -83,12 +83,12 @@ const PersonalCenter = ({ onClose, onEdit }: PersonalCenterProps) => {
                   { key: 'id', label: t('account.id'), children: userInfo.id },
                   {
                     key: 'name',
-                    label: t('account.name'),
+                    label: t('common.name'),
                     children: userInfo.name
                   },
                   {
                     key: 'email',
-                    label: t('account.email'),
+                    label: t('common.email'),
                     children: userInfo.email,
                     span: 2
                   },

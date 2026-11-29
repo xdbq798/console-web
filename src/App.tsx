@@ -1,6 +1,7 @@
 import PageLayout from '@/components/PageLayout';
 import { ThemeConsumer, ThemeProvider } from '@/components/Provider/Theme';
 import RouteTitle from '@/components/RouteTitle';
+import { TableSizeProvider } from '@/components/Provider/TableSize';
 import store from '@/store';
 import { saveUserInfoByAmount } from '@/store/user/userSlice';
 import type { ConfigProviderProps, ThemeConfig } from 'antd';
@@ -46,11 +47,14 @@ const Dashboard = lazy(() => import('@/views/Dashboard'));
 const Setting = lazy(() => import('@/views/Setting'));
 const Chart = lazy(() => import('@/views/Chart'));
 const Chat = lazy(() => import('@/views/Chat'));
-const User = lazy(() => import('@/views/admin/User'));
-const Role = lazy(() => import('@/views/admin/Role'));
-const Permission = lazy(() => import('@/views/admin/Permission'));
+const User = lazy(() => import('@/views/admin/user'));
+const Role = lazy(() => import('@/views/admin/role'));
+const Permission = lazy(() => import('@/views/admin/permission'));
 const TableList = lazy(() => import('@/views/list/TableList'));
+const NoticeList = lazy(() => import('@/views/notification/List'));
+const NoticeDetail = lazy(() => import('@/views/notification/Detail'));
 const UploadDemo = lazy(() => import('@/views/UploadDemo'));
+const Test = lazy(() => import('@/views/Test'));
 const Markdown = lazy(() => import('@/views/preview/Markdown'));
 const Pdf = lazy(() => import('@/views/preview/Pdf'));
 const Editor = lazy(() => import('@/views/preview/Editor'));
@@ -145,6 +149,11 @@ const router = createBrowserRouter(
           handle={{ title: 'chat.title' }}
         />
         <Route path="setting" element={<Setting />} />
+        <Route
+          path="test"
+          element={<Test />}
+          handle={{ title: 'pages.test.title' }}
+        />
         <Route path="admin">
           <Route index element={<AdminLanding />} />
           <Route
@@ -184,6 +193,10 @@ const router = createBrowserRouter(
         <Route path="list">
           <Route index element={<Navigate to="table-list" replace />} />
           <Route path="table-list" element={<TableList />} />
+        </Route>
+        <Route path="notifications">
+          <Route index element={<NoticeList />} />
+          <Route path=":id" element={<NoticeDetail />} />
         </Route>
         <Route
           path="upload-demo"
@@ -241,29 +254,31 @@ const App = () => {
   }, [i18n.language]) as Locale;
 
   return (
-    <ThemeProvider>
-      <ThemeConsumer>
-        {({ defaultTheme }: ThemeContextProps) => {
-          return (
-            <ConfigProvider
-              locale={locale}
-              theme={{
-                ...defaultTheme
-              }}
-            >
-              <AntdApp>
-                <AntdGlobal />
-                <Suspense fallback={<FullPageLoading />}>
-                  <Layout>
-                    <RouterProvider router={router} />
-                  </Layout>
-                </Suspense>
-              </AntdApp>
-            </ConfigProvider>
-          );
-        }}
-      </ThemeConsumer>
-    </ThemeProvider>
+    <TableSizeProvider>
+      <ThemeProvider>
+        <ThemeConsumer>
+          {({ defaultTheme }: ThemeContextProps) => {
+            return (
+              <ConfigProvider
+                locale={locale}
+                theme={{
+                  ...defaultTheme
+                }}
+              >
+                <AntdApp>
+                  <AntdGlobal />
+                  <Suspense fallback={<FullPageLoading />}>
+                    <Layout>
+                      <RouterProvider router={router} />
+                    </Layout>
+                  </Suspense>
+                </AntdApp>
+              </ConfigProvider>
+            );
+          }}
+        </ThemeConsumer>
+      </ThemeProvider>
+    </TableSizeProvider>
   );
 };
 

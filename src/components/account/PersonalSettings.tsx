@@ -70,8 +70,8 @@ const PersonalSettings = ({ onClose }: { onClose: () => void }) => {
       centered
       title={t('layout.header.user.setting')}
       width={640}
-      okText={t('account.save')}
-      cancelText={t('account.cancel')}
+      okText={t('common.save')}
+      cancelText={t('common.cancel')}
       confirmLoading={saving}
       onOk={() =>
         (activeTab === 'profile' ? profileForm : preferenceForm).submit()
@@ -116,7 +116,7 @@ const PersonalSettings = ({ onClose }: { onClose: () => void }) => {
               >
                 <Form.Item
                   name="name"
-                  label={t('account.name')}
+                  label={t('common.name')}
                   rules={[
                     {
                       required: true,
@@ -132,7 +132,7 @@ const PersonalSettings = ({ onClose }: { onClose: () => void }) => {
                   />
                 </Form.Item>
                 <Form.Item
-                  label={t('account.email')}
+                  label={t('common.email')}
                   htmlFor="account-email"
                   extra={t('account.emailHint')}
                 >
@@ -198,7 +198,7 @@ const PersonalSettings = ({ onClose }: { onClose: () => void }) => {
                     ]}
                   />
                 </Form.Item>
-                <Form.Item name="language" label={t('account.language')}>
+                <Form.Item name="language" label={t('common.language')}>
                   <Select
                     options={Object.entries(locales).map(([value, locale]) => ({
                       value,

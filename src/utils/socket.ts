@@ -19,7 +19,7 @@ export const ensureSocket = (): Socket | null => {
 
   if (!socket) {
     socket = io('/', {
-      path: '/socket.io',
+      path: import.meta.env.VITE_SOCKET_PATH || '/socket.io',
       auth: { token },
       reconnectionDelayMax: 10000,
       // websocket 优先，失败降级轮询

@@ -38,7 +38,7 @@ function Code({ children, block, lang, className }: ComponentProps) {
         <Typography.Text
           copyable={{
             text: code,
-            tooltips: [t('chat.copyCode'), t('chat.codeCopied')]
+            tooltips: [t('chat.copyCode'), t('com.copyableText.copySuccess')]
           }}
         >
           {t('chat.copyCode')}

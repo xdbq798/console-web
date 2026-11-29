@@ -1,4 +1,5 @@
 import { DragHandle, SortableListItem } from '@/components/SortableListItem';
+import { useTableSize } from '@/hooks/useTableSize';
 import useEmotionCss from '@/hooks/useEmotionCss';
 import { useBreakpoint } from '@/hooks/useMediaQuery';
 import { sizeTypeMap } from '@/types/types';
@@ -38,7 +39,6 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface TableCardProps<T> {
-  size?: SizeType;
   data?: T[];
   columns?: TableProps<T>['columns'];
   tableCardTitle?: React.ReactNode | string;
@@ -54,7 +54,6 @@ interface TableCardProps<T> {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const TableCard = <T = any,>({
-  size = sizeTypeMap.large,
   data = [],
   columns = [],
   tableCardTitle = '',
@@ -68,7 +67,7 @@ const TableCard = <T = any,>({
   cardProps = {}
 }: TableCardProps<T>) => {
   const { t } = useTranslation();
-  const [sizeState, setSizeState] = useState<SizeType>(size);
+  const { tableSize, updateTableSize } = useTableSize();
   const [columnMenus, setColumnMenus] = useState(() =>
     columns.map(column => ({
       label: column.title,
@@ -112,9 +111,9 @@ const TableCard = <T = any,>({
     });
   }, [columnMenus, columnMap]);
 
-  // 行宽设置
+  // 行宽设置（全局生效）
   const onSize: MenuProps['onClick'] = ({ key }) => {
-    setSizeState(key as SizeType);
+    updateTableSize(key as SizeType);
   };
 
   // 展示全部列
@@ -253,8 +252,7 @@ const TableCard = <T = any,>({
                 menu={{
                   items: tableSizeItems,
                   onClick: onSize,
-                  defaultSelectedKeys: [sizeTypeMap.large],
-                  selectedKeys: [sizeState!]
+                  selectedKeys: [tableSize!]
                 }}
               >
                 <Button icon={<ColumnHeightOutlined />} />
@@ -347,7 +345,7 @@ const TableCard = <T = any,>({
       {...cardProps}
     >
       <Table<T>
-        size={sizeState}
+        size={tableSize}
         columns={columnState}
         loading={isFetching}
         dataSource={data}

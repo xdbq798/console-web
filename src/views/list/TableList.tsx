@@ -2,7 +2,6 @@ import { getTableList } from '@/api/table-list';
 import QueryForm from '@/components/QueryForm';
 import TableCard from '@/components/TableCard';
 import type { TableListItem, TableListQueryParams } from '@/types/table-list';
-import { sizeTypeMap } from '@/types/types';
 import { useRequest } from 'ahooks';
 import type { TableColumnsType } from 'antd';
 import { Alert, Flex, Space, Tag } from 'antd';
@@ -124,7 +123,6 @@ const TableList: React.FC = () => {
         tableCardTitle="Table List"
         data={error ? [] : data?.items || []}
         columns={columns}
-        size={sizeTypeMap.small}
         isFetching={loading}
         createHandle={() => {}}
         deleteHandle={() => {}}

@@ -40,7 +40,7 @@ const RoleDetail: React.FC<RoleDetailProps> = ({
             type="error"
             showIcon
             title={error}
-            action={<Button onClick={onRetry}>{t('pages.role.retry')}</Button>}
+            action={<Button onClick={onRetry}>{t('common.retry')}</Button>}
           />
         ) : role ? (
           <Descriptions
@@ -51,37 +51,37 @@ const RoleDetail: React.FC<RoleDetailProps> = ({
               { key: 'name', label: t('pages.role.name'), children: role.name },
               {
                 key: 'display_name',
-                label: t('pages.role.displayName'),
+                label: t('common.displayName'),
                 children: role.display_name
               },
               {
                 key: 'description',
-                label: t('pages.role.description'),
+                label: t('common.description'),
                 children: role.description || '-'
               },
               {
                 key: 'is_active',
-                label: t('pages.role.status'),
+                label: t('common.status'),
                 children: t(
                   role.is_active ? 'pages.role.active' : 'pages.role.inactive'
                 )
               },
               {
                 key: 'is_editable',
-                label: t('pages.role.isEditable'),
+                label: t('common.isEditable'),
                 children: t(
                   role.is_editable && role.name !== 'admin'
-                    ? 'pages.role.yes'
-                    : 'pages.role.no'
+                    ? 'common.yes'
+                    : 'common.no'
                 )
               },
               {
                 key: 'is_deletable',
-                label: t('pages.role.isDeletable'),
+                label: t('common.isDeletable'),
                 children: t(
                   role.is_deletable && role.name !== 'admin'
-                    ? 'pages.role.yes'
-                    : 'pages.role.no'
+                    ? 'common.yes'
+                    : 'common.no'
                 )
               },
               {
@@ -99,12 +99,12 @@ const RoleDetail: React.FC<RoleDetailProps> = ({
               },
               {
                 key: 'created_at',
-                label: t('pages.role.createdAt'),
+                label: t('common.createdAt'),
                 children: dayjs(role.created_at).format('YYYY-MM-DD HH:mm:ss')
               },
               {
                 key: 'updated_at',
-                label: t('pages.role.updatedAt'),
+                label: t('common.updatedAt'),
                 children: dayjs(role.updated_at).format('YYYY-MM-DD HH:mm:ss')
               }
             ]}

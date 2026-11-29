@@ -23,7 +23,7 @@ export default function PermissionBoundary({
         subTitle={t('permissions.forbidden')}
         extra={
           <Link to="/">
-            <Button type="primary">{t('permissions.backHome')}</Button>
+            <Button type="primary">{t('common.backHome')}</Button>
           </Link>
         }
       />
