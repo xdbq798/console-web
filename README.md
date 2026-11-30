@@ -34,6 +34,19 @@ npm run dev
 npm run build
 ```
 
+## Docker 部署
+
+前端通过多阶段 Docker 镜像部署：`node` 构建静态资源，`nginx` 托管并同源反向代理 `/api` 与 `/socket.io` 到后端容器（WebSocket 已透传）。
+
+与后端统一编排（推荐）：在 `console_server` 下执行 `bash scripts/start.sh prod --docker`，会一并构建并启动 `web` 服务（默认映射宿主机 80 端口，可通过 `WEB_PORT` / `WEB_BIND_ADDRESS` 覆盖）。
+
+单独构建镜像：
+
+```bash
+# 默认 production 构建；其他环境传 --build-arg BUILD_COMMAND=build:test / build:pre / build:prod
+docker build -t console-web:local .
+```
+
 ## 功能介绍
 
 预览菜单新增 `/preview/ppt`、`/preview/word`、`/preview/excel` 三个页面，使用 `pptx-preview`、`docx-preview` 和 ExcelJS 在浏览器中解析文件。Excel 的 OOXML 图表通过 JSZip 读取后交给 ECharts 渲染，数字和日期通过 SSF 格式化；旧版 XLS 保留 `@js-preview/excel`。预览依赖按路由延迟加载。

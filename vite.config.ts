@@ -26,6 +26,12 @@ export default defineConfig(({ mode }) => {
         },
         output: {
           manualChunks(id) {
+            // Rollup CJS 互操作助手（commonjsHelpers，\0 虚拟模块）被 react-dom 与
+            // antd 生态共同使用；若随 antd-vendor 打包，react-vendor 会反向依赖
+            // antd-vendor 形成循环，加载时 antd-vendor 在 React 求值完成前执行，
+            // 触发 "Cannot read properties of undefined (reading 'useLayoutEffect')"。
+            // 独立成共享 chunk 打断循环，两个 vendor 均单向依赖它。
+            if (id.includes('commonjsHelpers')) return 'vendor-helpers';
             if (!id.includes('/node_modules/')) return undefined;
             // 兼容 pnpm 路径：取最后一个 node_modules/ 之后的部分，还原真实包名
             const rest = id.slice(id.lastIndexOf('/node_modules/') + 14);

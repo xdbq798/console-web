@@ -4,7 +4,7 @@ import XMarkdown, {
   type StreamingOption,
   type XMarkdownProps
 } from '@ant-design/x-markdown';
-import Latex from '@ant-design/x-markdown/plugins/latex';
+import Latex from '@ant-design/x-markdown/plugins/Latex';
 import { Typography } from 'antd';
 import hljs from 'highlight.js';
 import { memo, useMemo } from 'react';
