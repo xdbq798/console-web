@@ -16,20 +16,16 @@ import type { CardMetaProps } from 'antd';
 import {
   Alert,
   Avatar,
-  Button,
   Card,
   Carousel,
   Col,
   Descriptions,
   Row,
-  Space,
   Statistic,
-  Timeline,
-  Typography
+  Timeline
 } from 'antd';
 import ReactECharts from 'echarts-for-react';
-import React, { useMemo, useState } from 'react';
-import { sendSelfTestNotification } from '@/api/notification';
+import React, { useMemo } from 'react';
 
 const contentStyle: React.CSSProperties = {
   height: '160px',
@@ -60,9 +56,17 @@ const actions = [
   <EditOutlined key="edit" style={{ color: '#45b7d1' }} />
 ];
 
+// 随机背景色在模块加载时生成一次，避免渲染期间调用 Math.random（react-hooks/purity）
+const carouselColors = Array.from(
+  { length: 4 },
+  () =>
+    `#${Math.floor(Math.random() * 0xffffff)
+      .toString(16)
+      .padEnd(6, '0')}`
+);
+
 const IndexPage: React.FC = () => {
   const { userInfo } = useAppSelector(selectUser) as { userInfo: UserInfo };
-  const [sending, setSending] = useState(false);
 
   const descriptions = useMemo(() => {
     const { name, email, roles } = userInfo;
@@ -119,10 +123,6 @@ const IndexPage: React.FC = () => {
     ];
   }, [userInfo]);
 
-  const getBgColor = () =>
-    `#${Math.floor(Math.random() * 0xffffff)
-      .toString(16)
-      .padEnd(6, '0')}`;
   return (
     <>
       <Alert title="欢迎来到工作台" type="success" closable />
@@ -133,18 +133,11 @@ const IndexPage: React.FC = () => {
         arrows
         dotPlacement="bottom"
       >
-        <div>
-          <h3 style={{ ...contentStyle, background: getBgColor() }}>1</h3>
-        </div>
-        <div>
-          <h3 style={{ ...contentStyle, background: getBgColor() }}>2</h3>
-        </div>
-        <div>
-          <h3 style={{ ...contentStyle, background: getBgColor() }}>3</h3>
-        </div>
-        <div>
-          <h3 style={{ ...contentStyle, background: getBgColor() }}>4</h3>
-        </div>
+        {carouselColors.map((color, index) => (
+          <div key={color}>
+            <h3 style={{ ...contentStyle, background: color }}>{index + 1}</h3>
+          </div>
+        ))}
       </Carousel>
 
       <div className="mt-4">
@@ -237,27 +230,6 @@ const IndexPage: React.FC = () => {
                 }
               ]}
             />
-          </Card>
-          <Card title="系统通知" style={{ marginTop: 16 }}>
-            <Space direction="vertical">
-              <Typography.Text type="secondary">
-                通过 WebSocket 实时推送给当前登录用户
-              </Typography.Text>
-              <Button
-                type="primary"
-                loading={sending}
-                onClick={async () => {
-                  setSending(true);
-                  try {
-                    await sendSelfTestNotification();
-                  } finally {
-                    setSending(false);
-                  }
-                }}
-              >
-                发送测试通知
-              </Button>
-            </Space>
           </Card>
         </Col>
       </Row>

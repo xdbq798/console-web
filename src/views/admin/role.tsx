@@ -32,6 +32,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import RoleDetail from './components/RoleDetail';
 import RoleForm from './components/RoleForm';
+import RoleDataScopeForm from './components/RoleDataScopeForm';
 import RolePermissionForm from './components/RolePermissionForm';
 import RoleUsers from './components/RoleUsers';
 import { HttpError } from '@/utils/http';
@@ -53,6 +54,7 @@ const Role: React.FC = () => {
   const [actionError, setActionError] = useState('');
   const [detailOpen, setDetailOpen] = useState(false);
   const [permissionRole, setPermissionRole] = useState<RoleInfo | null>(null);
+  const [scopeRole, setScopeRole] = useState<RoleInfo | null>(null);
   const [associationRole, setAssociationRole] = useState<RoleInfo | null>(null);
   const canViewUsers =
     hasCapability(userInfo, 'api:user:read') ||
@@ -152,7 +154,8 @@ const Role: React.FC = () => {
       create: can('create'),
       edit: can('update'),
       delete: can('delete'),
-      assign: can('assign-permission')
+      assign: can('assign-permission'),
+      assignScope: can('assign-scope')
     };
   }, [userInfo]);
 
@@ -328,6 +331,15 @@ const Role: React.FC = () => {
             >
               {t('pages.role.permissions')}
             </Button>
+            {permissions.assignScope && (
+              <Button
+                type="link"
+                disabled={busy}
+                onClick={() => setScopeRole(record)}
+              >
+                {t('pages.role.dataScope')}
+              </Button>
+            )}
             {permissions.edit && (
               <Tooltip
                 title={
@@ -501,6 +513,17 @@ const Role: React.FC = () => {
           canEdit={permissions.assign}
           onCancel={() => setPermissionRole(null)}
           onSuccess={handlePermissionsSaved}
+        />
+      )}
+      {scopeRole && (
+        <RoleDataScopeForm
+          role={scopeRole}
+          canEdit={permissions.assignScope}
+          onCancel={() => setScopeRole(null)}
+          onSuccess={() => {
+            setScopeRole(null);
+            refresh();
+          }}
         />
       )}
       {associationRole && (

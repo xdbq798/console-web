@@ -46,6 +46,11 @@ const UserProfile = () => {
                 { key: 'name', label: '姓名', children: data.name },
                 { key: 'email', label: '邮箱', children: data.email },
                 {
+                  key: 'dept_name',
+                  label: '部门',
+                  children: data.dept_name || '总部'
+                },
+                {
                   key: 'status',
                   label: '状态',
                   children: (

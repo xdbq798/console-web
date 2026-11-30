@@ -10,6 +10,6 @@ export const hasCapability = (
 export const firstAccessibleAdminPage = (
   user: UserInfo | null
 ): string | undefined =>
-  ['user', 'role', 'permission']
+  ['user', 'role', 'permission', 'department']
     .find(module => hasCapability(user, `api:${module}:read`))
     ?.replace(/^/, '/admin/');

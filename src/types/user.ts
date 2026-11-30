@@ -17,6 +17,10 @@ export interface UserListItem {
   is_active: boolean;
   is_deletable: boolean;
   is_editable: boolean;
+  /** 归属部门 ID，未分配部门时为 null。 */
+  dept_id: number | null;
+  /** 归属部门名称，未分配部门时为 null。 */
+  dept_name: string | null;
 }
 
 /**

@@ -40,9 +40,22 @@ export default [
     icon: 'CloudUploadOutlined'
   },
   {
+    id: 11,
+    pid: 0,
+    permission: 'menu:order',
+    label: { 'zh-CN': '订单管理', 'en-US': 'Orders' },
+    key: '/order',
+    icon: 'ProfileOutlined'
+  },
+  {
     id: 3,
     pid: 0,
-    permission: ['menu:user', 'menu:permission', 'menu:role'],
+    permission: [
+      'menu:user',
+      'menu:permission',
+      'menu:role',
+      'menu:department'
+    ],
     label: {
       'zh-CN': 'RBAC管理',
       'en-US': 'RBAC'
@@ -82,6 +95,17 @@ export default [
     },
     key: '/admin/role',
     icon: 'ClusterOutlined'
+  },
+  {
+    id: 34,
+    pid: 3,
+    permission: 'menu:department',
+    label: {
+      'zh-CN': '部门管理',
+      'en-US': 'Department'
+    },
+    key: '/admin/department',
+    icon: 'ApartmentOutlined'
   },
   {
     id: 4,

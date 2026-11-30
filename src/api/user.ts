@@ -94,6 +94,20 @@ export const updateUserRoles = (
   http.put<UserDetail>(`${API_VERSION}/user/${user_id}/roles`, body);
 
 /**
+ * 调整用户归属部门（需要独立的用户部门调整权限）。
+ * @param user_id - 目标用户 ID。
+ * @param dept_id - 调整后的归属部门 ID。
+ * @returns 更新后的用户详情。
+ */
+export const updateUserDept = (
+  user_id: UserIdType,
+  dept_id: number
+): Res<UserDetail> =>
+  http.put<UserDetail>(`${API_VERSION}/user/${user_id}/update-dept`, {
+    dept_id
+  });
+
+/**
  * 批量删除某个用户的角色
  */
 export const batchDeleteRolesByUserId = (

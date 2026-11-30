@@ -292,6 +292,109 @@ const settingDrawer = {
     'No permissions are selected. Saving removes all permission associations for this role.',
   'pages.role.permissionsSearch': 'Search permission code, name or description',
   'pages.role.permissionsEmpty': 'No matching permissions',
+
+  // Role data scope (row-level data permissions)
+  'pages.role.dataScope': 'Data Scope',
+  'pages.role.scopeTitle': 'Data scope for "{{name}}"',
+  'pages.role.scopeHint':
+    'The data scope determines which business data rows users of this role can see (isolated by department). Functional permissions control API access and are independent. Changes take effect immediately.',
+  'pages.role.scopeProtected':
+    'This role is protected. Its data scope cannot be changed.',
+  'pages.role.scopeEscalation':
+    'Cannot set a data scope broader than your own.',
+  'pages.role.scopeRequired': 'Please select a data scope',
+  'pages.role.scopeLoadFailed': 'Failed to load role data scope. Retry.',
+  'pages.role.scopeSaveFailed': 'Failed to save role data scope',
+  'pages.role.scopeSaveSuccess': 'Role data scope updated',
+  'pages.role.scopeDeptNotFound':
+    'Some departments no longer exist. Please select again.',
+  'pages.role.scopeSelf': 'Own data only',
+  'pages.role.scopeDept': 'Current department data',
+  'pages.role.scopeDeptAndChild': 'Department and sub-department data',
+  'pages.role.scopeCustom': 'Custom department data',
+  'pages.role.scopeAll': 'All data',
+  'pages.role.scopeDeptIds': 'Authorized departments',
+  'pages.role.scopeDeptPlaceholder': 'Select departments visible to this role',
+  'pages.role.scopeCustomRequiresDept':
+    'Custom scope requires at least one department',
+  'pages.role.scopeDeptSelected': '{{count}} departments selected',
+  'pages.role.scopeDeptLoadHint':
+    'Failed to load the department tree. Contact an administrator or retry later.',
+
+  // Department management page (data permission organization)
+  'pages.department.title': 'Departments',
+  'pages.department.createRoot': 'New Root Department',
+  'pages.department.createTitle': 'New root department',
+  'pages.department.createChildTitle': 'New department under "{{parent}}"',
+  'pages.department.editTitle': 'Edit department',
+  'pages.department.addChild': 'Add sub-department',
+  'pages.department.parentLabel': 'Parent department: {{parent}}',
+  'pages.department.moveHint':
+    'Changing the parent moves the whole subtree and updates hierarchy paths. Historical data keeps its fixed ownership when users are reassigned.',
+  'pages.department.name': 'Department name',
+  'pages.department.namePlaceholder': 'Enter department name',
+  'pages.department.nameRequired':
+    'Department name is required and cannot be blank.',
+  'pages.department.nameMaxLength':
+    'Department name must be at most 100 characters.',
+  'pages.department.userCount': '{{count}} users',
+  'pages.department.notFound': 'Department not found. Refresh and retry.',
+  'pages.department.parentNotFound':
+    'Parent department not found. Refresh and retry.',
+  'pages.department.cannotEdit':
+    'This department is protected and cannot be edited.',
+  'pages.department.cannotDelete':
+    'This department is protected and cannot be deleted.',
+  'pages.department.cannotMoveUnderSelf':
+    'Cannot move a department under itself or its descendants.',
+  'pages.department.hasChildren':
+    'This department has sub-departments. Handle them first.',
+  'pages.department.hasUsers':
+    '{{count}} users still belong to this department. Reassign them first.',
+  'pages.department.deleteConfirm': 'Delete department "{{name}}"?',
+  'pages.department.deleteDescription':
+    'Only departments without sub-departments or linked users can be deleted.',
+  'pages.department.createSuccess': 'Department created',
+  'pages.department.updateSuccess': 'Department updated',
+  'pages.department.deleteSuccess': 'Department deleted',
+  'pages.department.operationFailed': 'Department operation failed',
+  'pages.department.loadFailed': 'Failed to load the department tree. Retry.',
+
+  // Orders (first DataScoped business resource; visibility filtered server-side)
+  'pages.order.title': 'Orders',
+  'pages.order.loadFailed': 'Failed to load orders. Click refresh to retry.',
+  'pages.order.paginationTotal': '{{range}} / {{total}} items',
+  'pages.order.colTitle': 'Title',
+  'pages.order.colAmount': 'Amount',
+  'pages.order.colStatus': 'Status',
+  'pages.order.colOwner': 'Owner',
+  'pages.order.colDept': 'Department',
+  'pages.order.colCreatedAt': 'Created At',
+  'pages.order.colRemark': 'Remark',
+  'pages.order.status.pending': 'Pending',
+  'pages.order.status.processing': 'Processing',
+  'pages.order.status.completed': 'Completed',
+  'pages.order.status.cancelled': 'Cancelled',
+  'pages.order.createTitle': 'New Order',
+  'pages.order.editTitle': 'Edit Order',
+  'pages.order.titleRequired': 'Please enter the order title',
+  'pages.order.amountRequired': 'Please enter an amount no less than 0',
+  'pages.order.statusRequired': 'Please select the order status',
+  'pages.order.createSuccess': 'Order created',
+  'pages.order.updateSuccess': 'Order updated',
+  'pages.order.deleteSuccess': 'Order deleted',
+  'pages.order.deleteConfirm': 'Delete this order?',
+  'pages.order.ownershipHint':
+    'Order ownership (owner/department) is snapshotted at creation and never changes afterwards.',
+  'pages.order.stats.title': 'Order Statistics',
+  'pages.order.stats.currentScope': 'Scope',
+  'pages.order.stats.viewScoped': 'My scope',
+  'pages.order.stats.viewGlobal': 'Company-wide (exempted)',
+  'pages.order.stats.totalCount': 'Total orders',
+  'pages.order.stats.totalAmount': 'Total amount',
+  'pages.order.stats.byStatus': 'By status',
+  'pages.order.stats.byDept': 'By department',
+  'pages.order.stats.noData': 'No orders in the current scope',
   'pages.role.permissionsTotal': '{{total}} permissions',
   // 通用 Popconfirm 弹窗
   'common.backHome': 'Back to Home',

@@ -11,6 +11,10 @@ import type {
   RoleUpdateBody
 } from '@/types/role';
 import type { RolePermissionOptions } from '@/types/role';
+import type {
+  RoleDataScopeInfo,
+  RoleDataScopeUpdateBody
+} from '@/types/department';
 import { http } from '@/utils/http';
 import { API_VERSION } from './constant';
 
@@ -101,5 +105,26 @@ export const updateRolePermissions = (
 ): Res<RoleMutationResponse> =>
   http.put<RoleMutationResponse>(
     `${API_VERSION}/role/${roleId}/permissions`,
+    body
+  );
+
+/**
+ * 获取角色数据范围配置，需要角色查询或数据范围设置权限。
+ * @param roleId 角色 ID。
+ */
+export const getRoleDataScope = (roleId: RoleIdType): Res<RoleDataScopeInfo> =>
+  http.get<RoleDataScopeInfo>(`${API_VERSION}/role/${roleId}/data-scope`);
+
+/**
+ * 更新角色数据范围档位；CUSTOM 档需携带授权部门集合。
+ * @param roleId 可编辑角色的 ID，需要角色数据范围设置权限。
+ * @param body 目标档位与授权部门 ID 列表。
+ */
+export const updateRoleDataScope = (
+  roleId: RoleIdType,
+  body: RoleDataScopeUpdateBody
+): Res<RoleMutationResponse> =>
+  http.put<RoleMutationResponse>(
+    `${API_VERSION}/role/${roleId}/data-scope`,
     body
   );

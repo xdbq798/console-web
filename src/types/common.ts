@@ -6,6 +6,9 @@ export type UserIdType = string | number;
 export type RoleIdType = string | number;
 
 export type PermissionIdType = string | number;
+export type DepartmentIdType = string | number;
+/** 自增整数主键的通用类型（订单等业务表）。 */
+export type IdType = string | number;
 
 export interface PageBaseParams {
   page: number;

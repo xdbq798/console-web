@@ -50,6 +50,8 @@ const Chat = lazy(() => import('@/views/Chat'));
 const User = lazy(() => import('@/views/admin/user'));
 const Role = lazy(() => import('@/views/admin/role'));
 const Permission = lazy(() => import('@/views/admin/permission'));
+const Department = lazy(() => import('@/views/admin/department'));
+const Order = lazy(() => import('@/views/order'));
 const TableList = lazy(() => import('@/views/list/TableList'));
 const NoticeList = lazy(() => import('@/views/notification/List'));
 const NoticeDetail = lazy(() => import('@/views/notification/Detail'));
@@ -189,7 +191,24 @@ const router = createBrowserRouter(
               </AuthorizedPage>
             }
           />
+          <Route
+            path="department"
+            element={
+              <AuthorizedPage module="department">
+                <Department />
+              </AuthorizedPage>
+            }
+          />
         </Route>
+        <Route
+          path="order"
+          element={
+            <AuthorizedPage module="order">
+              <Order />
+            </AuthorizedPage>
+          }
+          handle={{ title: 'pages.order.title' }}
+        />
         <Route path="list">
           <Route index element={<Navigate to="table-list" replace />} />
           <Route path="table-list" element={<TableList />} />

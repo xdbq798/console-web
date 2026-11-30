@@ -18,6 +18,7 @@ import type { FC } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import UserDeptForm from './components/UserDeptForm';
 import UserRoleForm from './components/UserRoleForm';
 
 /**
@@ -27,6 +28,13 @@ const baseColumns: TableColumnsType<UserListItem> = [
   { title: '用户 ID', key: 'id', dataIndex: 'id', width: 100 },
   { title: '姓名', key: 'name', dataIndex: 'name', ellipsis: true },
   { title: '邮箱', key: 'email', dataIndex: 'email', ellipsis: true },
+  {
+    title: '部门',
+    key: 'dept_name',
+    dataIndex: 'dept_name',
+    ellipsis: true,
+    render: (deptName: UserListItem['dept_name']) => deptName || '总部'
+  },
   {
     title: '描述',
     key: 'description',
@@ -57,6 +65,7 @@ const UserPage: FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserListItem>();
   const [roleUser, setRoleUser] = useState<UserListItem>();
+  const [deptUser, setDeptUser] = useState<UserListItem>();
   const [pagination, setPagination] = useState<UserQueryParams>({
     page: 1,
     pageSize: 10
@@ -161,7 +170,7 @@ const UserPage: FC = () => {
       {
         title: '操作',
         key: 'action',
-        width: 320,
+        width: 400,
         render: (_, record) => (
           <Space>
             <Link to={`/admin/user/${record.id}`}>详情</Link>
@@ -172,6 +181,15 @@ const UserPage: FC = () => {
             >
               设置角色
             </Button>
+            {hasPermission('update-dept') && (
+              <Button
+                type="link"
+                disabled={deleting}
+                onClick={() => setDeptUser(record)}
+              >
+                更新部门
+              </Button>
+            )}
             {hasPermission('update') && (
               <Button
                 type="link"
@@ -298,6 +316,17 @@ const UserPage: FC = () => {
           onSuccess={() => {
             setRoleUser(undefined);
             message.success('用户角色设置成功');
+            refresh();
+          }}
+        />
+      )}
+      {deptUser && (
+        <UserDeptForm
+          user={deptUser}
+          onCancel={() => setDeptUser(undefined)}
+          onSuccess={() => {
+            setDeptUser(undefined);
+            message.success('用户部门更新成功');
             refresh();
           }}
         />
