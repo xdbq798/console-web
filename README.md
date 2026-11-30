@@ -1,6 +1,6 @@
 # React Console UI
 
-> 基于 `vite` 创建的 `react` + `typescript` 项目，为 [console-server](https://github.com/xdbq798/console_server) 提供前端界面。
+> 基于 `vite` 创建的 `react` + `typescript` 项目，为 [console-api](https://github.com/xdbq798/console-api) 提供前端界面。
 >
 > UI 界面使用 `ant-design` 组件库构建，界面风格参考 [`ant-design-pro`](https://preview.pro.ant.design/) 。
 
@@ -38,7 +38,7 @@ npm run build
 
 前端通过多阶段 Docker 镜像部署：`node` 构建静态资源，`nginx` 托管并同源反向代理 `/api` 与 `/socket.io` 到后端容器（WebSocket 已透传）。
 
-与后端统一编排（推荐）：在 `console_server` 下执行 `bash scripts/start.sh prod --docker`，会一并构建并启动 `web` 服务（默认映射宿主机 80 端口，可通过 `WEB_PORT` / `WEB_BIND_ADDRESS` 覆盖）。
+与后端统一编排（推荐）：在 `console-api` 下执行 `bash scripts/start.sh prod --docker`，会一并构建并启动 `web` 服务（默认映射宿主机 80 端口，可通过 `WEB_PORT` / `WEB_BIND_ADDRESS` 覆盖）。
 
 单独构建镜像：
 
@@ -86,7 +86,7 @@ npm run test:permissions
 
 ## Console Server
 
-[console-server](https://github.com/xdbq798/console_server)
+[console-api](https://github.com/xdbq798/console-api)
 
 ### 登录凭证存储
 
@@ -102,7 +102,7 @@ npm run test:permissions
 
 ## AI 对话
 
-登录后在 `/chat` 使用 DeepSeek 多轮流式对话，支持 Markdown、停止生成和新建对话。页面及菜单由后端 `api:chat:use` 能力控制，管理员可给用户分配 `ai_user`（AI 对话用户）角色。后端配置与数据库增量授权步骤见 [接入说明](../console_server/docs/DeepSeek流式对话接入.md)。运行 `pnpm test:chat` 验证流式分片和取消处理。
+登录后在 `/chat` 使用 DeepSeek 多轮流式对话，支持 Markdown、停止生成和新建对话。页面及菜单由后端 `api:chat:use` 能力控制，管理员可给用户分配 `ai_user`（AI 对话用户）角色。后端配置与数据库增量授权步骤见 [接入说明](../console-api/docs/DeepSeek流式对话接入.md)。运行 `pnpm test:chat` 验证流式分片和取消处理。
 
 回复使用 `@ant-design/x-markdown` 渲染，支持未闭合 Markdown 的流式补全、按标题分段复用、`highlight.js` 代码高亮与复制，以及 KaTeX 数学公式。渲染状态跟随每条回复，完成、停止或失败时刷新剩余内容。原始 HTML 按文本显示，链接经过净化处理；代码和表格可横向滚动，颜色跟随 Ant Design 深浅色主题。运行 `pnpm test:chat` 同时验证 Markdown 渲染与流式结束行为。
 

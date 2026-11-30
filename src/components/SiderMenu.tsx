@@ -122,26 +122,26 @@ export const SiderMenu: React.FC<SiderMenuProps> = ({
                 {
                   label: (
                     <a
-                      href="https://github.com/xdbq798/react-console-ui"
+                      href="https://github.com/xdbq798/console-web"
                       target="_blank"
                     >
                       Console React
                     </a>
                   ),
                   icon: <GithubOutlined />,
-                  key: 'react-console-ui'
+                  key: 'console-web'
                 },
                 {
                   label: (
                     <a
-                      href="https://github.com/xdbq798/console_server"
+                      href="https://github.com/xdbq798/console-api"
                       target="_blank"
                     >
                       Console Server
                     </a>
                   ),
                   icon: <GithubOutlined />,
-                  key: 'console_server'
+                  key: 'console-api'
                 }
               ]
             },

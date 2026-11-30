@@ -1,7 +1,7 @@
 # 前端 Markdown 渲染方案对比
 
 > 整理时间：2026-11-29
-> 范围：`react-console-ui` 中三套并存的 Markdown 渲染实现
+> 范围：`console-web` 中三套并存的 Markdown 渲染实现
 
 目前项目中共有 **三套独立的 Markdown 渲染方案**，分别服务于不同业务场景：
 

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { disconnectSocket, ensureSocket } from '@/utils/socket';
 import { clearAllStorage, isAuthSuspended } from '@/utils/storage';
 
-/** 后端 "notice" / "force_logout" 事件的推送载荷，与 console_server 的 NotificationPayload 对应。 */
+/** 后端 "notice" / "force_logout" 事件的推送载荷，与 console_api 的 NotificationPayload 对应。 */
 export interface NoticePayload {
   id: string;
   title: string;
