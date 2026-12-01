@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // https://vite.dev/config/
@@ -10,6 +11,18 @@ export default defineConfig(({ mode }) => {
 
   // 开发代理目标：来自 VITE_PROXY_TARGET（.env.development），默认对齐后端 .env.dev
   const proxyTarget = env.VITE_PROXY_TARGET || 'http://localhost:8000';
+
+  // 本地 HTTPS：与后端共用 console-api/certs 下的自签证书（scripts/gen-dev-cert.sh 生成）。
+  // 证书不存在时回退为 HTTP，避免在未生成证书的机器上直接报错。
+  const certDir = fileURLToPath(
+    new URL('../console-api/certs', import.meta.url)
+  );
+  const certFile = `${certDir}/localhost.pem`;
+  const keyFile = `${certDir}/localhost-key.pem`;
+  const useHttps = existsSync(certFile) && existsSync(keyFile);
+  const https = useHttps
+    ? { cert: readFileSync(certFile), key: readFileSync(keyFile) }
+    : undefined;
 
   return {
     plugins: [tailwindcss(), react()],
@@ -73,16 +86,20 @@ export default defineConfig(({ mode }) => {
       }
     },
     server: {
+      https,
       proxy: {
         '/api': {
           target: proxyTarget,
-          changeOrigin: false
+          changeOrigin: false,
+          // 自签证书（本地 HTTPS 联调）：代理层跳过证书校验；对 http 目标该配置无影响
+          secure: false
           // rewrite: path => path.replace(/^\/api/, '')
         },
         // WebSocket（Socket.IO）：必须开启 ws 透传
         '/socket.io': {
           target: proxyTarget,
           changeOrigin: false,
+          secure: false,
           ws: true
         }
       }
